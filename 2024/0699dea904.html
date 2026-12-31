@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>Fedora 中 ostree 更新 grub 引导的流程 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="grub.d 下的脚本 ostree 修改 grub 引导项 核心逻辑见最后一行 具体实现 阅读 ostree 源码 ，函数调用顺序如下： ot_admin_instutil_builtin_grub2_generate ostree_generate_grub2_config…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2024/0699dea904.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Fedora 中 ostree 更新 grub 引导的流程 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="grub.d 下的脚本 ostree 修改 grub 引导项 核心逻辑见最后一行 具体实现 阅读 ostree 源码 ，函数调用顺序如下： ot_admin_instutil_builtin_grub2_generate ostree_generate_grub2_config…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2024/0699dea904.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:212">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Fedora/">Fedora</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">Fedora 中 ostree 更新 grub 引导的流程</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2024-06-12T17:17:17.000Z">2024-06-12</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>120 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>1 分钟阅读</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/ostree/">#ostree</a>
+        
+          <a class="tag" href="/tags/grub/">#grub</a>
+        
+          <a class="tag" href="/tags/fedora/">#fedora</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#grub-d-%E4%B8%8B%E7%9A%84%E8%84%9A%E6%9C%AC"><span class="toc-text">grub.d 下的脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ostree-%E4%BF%AE%E6%94%B9-grub-%E5%BC%95%E5%AF%BC%E9%A1%B9"><span class="toc-text">ostree 修改 grub 引导项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0"><span class="toc-text">具体实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%89%80%E5%B1%9E%E8%BD%AF%E4%BB%B6%E5%8C%85"><span class="toc-text">查看所属软件包</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E8%AF%A2%E8%BD%AF%E4%BB%B6%E5%8C%85%E6%8F%90%E4%BE%9B%E8%80%85"><span class="toc-text">查询软件包提供者</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-text">结论</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><h2 id="grub-d-下的脚本"><a href="#grub-d-下的脚本" class="headerlink" title="grub.d 下的脚本"></a>grub.d 下的脚本</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">root@fedora:/etc/grub.d# <span class="built_in">ls</span> <span class="attr">-al</span></span><br><span class="line">总计 108</span><br><span class="line">drwx------. 1 root root   392  6月11日 13:16 .</span><br><span class="line">drwxr-xr-x. 1 root root  4048  6月11日 13:22 ..</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root  9346  6月11日 13:16 00_header</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   236  6月11日 13:16 01_users</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   835  6月11日 13:16 08_fallback_counting</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root 19332  6月11日 13:16 10_linux</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   833  6月11日 13:16 10_reset_boot_success</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   892  6月11日 13:16 12_menu_auto_hide</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   410  6月11日 13:16 14_menu_show_once</span><br><span class="line">lrwxrwxrwx. 1 root root    38  6月11日 13:16 15_ostree -&gt; /usr/libexec/libostree/grub2-15_ostree</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root 13613  6月11日 13:16 20_linux_xen</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root  2562  6月11日 13:16 20_ppc_terminfo</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root 10869  6月11日 13:16 30_os-prober</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root  1122  6月11日 13:16 30_uefi-firmware</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   725  6月11日 13:16 35_fwupd</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   218  6月11日 13:16 40_custom</span><br><span class="line"><span class="attr">-rwxr-xr-x</span>. 1 root root   219  6月11日 13:16 41_custom</span><br><span class="line"><span class="attr">-rw-r--r--</span>. 1 root root   483  6月11日 13:16 README</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="ostree-修改-grub-引导项"><a href="#ostree-修改-grub-引导项" class="headerlink" title="ostree 修改 grub 引导项"></a>ostree 修改 grub 引导项</h2><p>核心逻辑见最后一行</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/usr/bin/sh</span></span><br><span class="line"><span class="comment">#</span></span><br><span class="line"><span class="comment"># Copyright (C) 2014 Colin Walters &lt;walters@verbum.org&gt;</span></span><br><span class="line"><span class="comment">#</span></span><br><span class="line"><span class="comment"># This program is free software: you can redistribute it and/or modify</span></span><br><span class="line"><span class="comment"># it under the terms of the GNU Lesser General Public License as published</span></span><br><span class="line"><span class="comment"># by the Free Software Foundation; either version 2 of the licence or (at</span></span><br><span class="line"><span class="comment"># your option) any later version.</span></span><br><span class="line"><span class="comment">#</span></span><br><span class="line"><span class="comment"># This library is distributed in the hope that it will be useful,</span></span><br><span class="line"><span class="comment"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span></span><br><span class="line"><span class="comment"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU</span></span><br><span class="line"><span class="comment"># Lesser General Public License for more details.</span></span><br><span class="line"><span class="comment">#</span></span><br><span class="line"><span class="comment"># You should have received a copy of the GNU Lesser General</span></span><br><span class="line"><span class="comment"># Public License along with this library. If not, see &lt;https://www.gnu.org/licenses/&gt;.</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Gracefully exit if ostree is not installed, or there&#x27;s</span></span><br><span class="line"><span class="comment"># no system repository initialized.</span></span><br><span class="line"><span class="keyword">if</span> ! <span class="built_in">which</span> ostree &gt;/dev/null 2&gt;/dev/null; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"><span class="keyword">if</span> ! <span class="built_in">test</span> <span class="attr">-d</span> /ostree/repo; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Gracefully exit if we can not find the grub2 &#x27;default&#x27; configuration as it is</span></span><br><span class="line"><span class="comment"># the case on new installations with bootupd where it is not needed.</span></span><br><span class="line"><span class="keyword">if</span> ! <span class="built_in">test</span> <span class="attr">-f</span> /etc/default/grub; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Gracefully exit if the grub2 configuration has BLS enabled,</span></span><br><span class="line"><span class="comment"># and the installed version has support for the blscfg module.</span></span><br><span class="line"><span class="comment"># Since there is no need to create menu entries for that case.</span></span><br><span class="line"><span class="comment"># See: https://src.fedoraproject.org/rpms/grub2/c/7c2bab5e98d</span></span><br><span class="line">. /etc/default/grub</span><br><span class="line"><span class="keyword">if</span> <span class="built_in">test</span> <span class="attr">-f</span> /boot/grub2/.grub2-blscfg-supported &amp;&amp; \</span><br><span class="line">   <span class="built_in">test</span> <span class="string">&quot;<span class="variable">$&#123;GRUB_ENABLE_BLSCFG&#125;</span>&quot;</span> = <span class="string">&quot;true&quot;</span>; <span class="keyword">then</span></span><br><span class="line">   <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Make sure we&#x27;re in the right environment</span></span><br><span class="line"><span class="keyword">if</span> ! <span class="built_in">test</span> <span class="attr">-n</span> <span class="string">&quot;<span class="variable">$&#123;GRUB_DEVICE&#125;</span>&quot;</span>; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;This script must be run as a child of grub2-mkconfig&quot;</span> 1&gt;&amp;2</span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">set</span> <span class="attr">-e</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Pick up stuff from grub&#x27;s helper that we want to inject into our</span></span><br><span class="line"><span class="comment"># generated bootloader configuration.  Yes, this is pretty awful, but</span></span><br><span class="line"><span class="comment"># it&#x27;s a lot better than reimplementing the config-generating bits of</span></span><br><span class="line"><span class="comment"># OSTree in shell script.</span></span><br><span class="line"></span><br><span class="line">. /usr/share/grub/grub-mkconfig_lib</span><br><span class="line"></span><br><span class="line">DEVICE=<span class="variable">$&#123;GRUB_DEVICE_BOOT:-<span class="variable">$&#123;GRUB_DEVICE&#125;</span>&#125;</span></span><br><span class="line"></span><br><span class="line">GRUB2_BOOT_DEVICE_ID=<span class="string">&quot;<span class="subst">$(grub_get_device_id $&#123;DEVICE&#125;)</span>&quot;</span></span><br><span class="line"><span class="built_in">export</span> GRUB2_BOOT_DEVICE_ID</span><br><span class="line">GRUB2_PREPARE_ROOT_CACHE=<span class="string">&quot;<span class="subst">$(prepare_grub_to_access_device $&#123;DEVICE&#125;)</span>&quot;</span></span><br><span class="line"><span class="built_in">export</span> GRUB2_PREPARE_ROOT_CACHE</span><br><span class="line"></span><br><span class="line"><span class="built_in">exec</span> ostree admin instutil grub2-generate</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="具体实现"><a href="#具体实现" class="headerlink" title="具体实现"></a>具体实现</h2><p>阅读 <a href="https://github.com/ostreedev/ostree" target="_blank" rel="noopener noreferrer">ostree 源码</a>，函数调用顺序如下：<br>ot_admin_instutil_builtin_grub2_generate<br>ostree_generate_grub2_config<br>impl_ostree_generate_grub2_config<br>_ostree_bootloader_grub2_generate_config   &#x2F;&#x2F; 向target_fd(实际是向标准输出)中写入引导数据</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/* This implementation is quite complex; see this issue for</span></span><br><span class="line"><span class="comment"> * a starting point:</span></span><br><span class="line"><span class="comment"> * https://github.com/ostreedev/ostree/issues/717</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line">gboolean</span><br><span class="line">_ostree_bootloader_grub2_generate_config (OstreeSysroot                 *sysroot,</span><br><span class="line">                                          <span class="type">int</span>                            bootversion,</span><br><span class="line">                                          <span class="type">int</span>                            target_fd,</span><br><span class="line">                                          GCancellable                  *cancellable,</span><br><span class="line">                                          GError                       **error)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">/* So... yeah.  Just going to hardcode these. */</span></span><br><span class="line">    <span class="type">static</span> <span class="type">const</span> <span class="type">char</span> hardcoded_video[] = <span class="string">&quot;load_video\n&quot;</span></span><br><span class="line">        <span class="string">&quot;set gfxpayload=keep\n&quot;</span>;</span><br><span class="line">    <span class="type">static</span> <span class="type">const</span> <span class="type">char</span> hardcoded_insmods[] = <span class="string">&quot;insmod gzio\n&quot;</span>;</span><br><span class="line">    <span class="type">const</span> <span class="type">char</span> *grub2_boot_device_id =</span><br><span class="line">        g_getenv (<span class="string">&quot;GRUB2_BOOT_DEVICE_ID&quot;</span>);</span><br><span class="line">    <span class="type">const</span> <span class="type">char</span> *grub2_prepare_root_cache =</span><br><span class="line">        g_getenv (<span class="string">&quot;GRUB2_PREPARE_ROOT_CACHE&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">/* We must have been called via the wrapper script */</span></span><br><span class="line">    g_assert (grub2_boot_device_id != <span class="literal">NULL</span>);</span><br><span class="line">    g_assert (grub2_prepare_root_cache != <span class="literal">NULL</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">/* Passed from the parent */</span></span><br><span class="line">    gboolean is_efi = g_getenv (<span class="string">&quot;_OSTREE_GRUB2_IS_EFI&quot;</span>) != <span class="literal">NULL</span>;</span><br><span class="line"></span><br><span class="line">    g_autoptr(GOutputStream) out_stream = g_unix_output_stream_new (target_fd, FALSE);</span><br><span class="line"></span><br><span class="line">    g_autoptr(GPtrArray) loader_configs = <span class="literal">NULL</span>;</span><br><span class="line">    <span class="keyword">if</span> (!_ostree_sysroot_read_boot_loader_configs (sysroot, bootversion,</span><br><span class="line">                                                 &amp;loader_configs,</span><br><span class="line">                                                 cancellable, error))</span><br><span class="line">        <span class="keyword">return</span> FALSE;</span><br><span class="line"></span><br><span class="line">    g_autoptr(GString) output = g_string_new (<span class="string">&quot;&quot;</span>);</span><br><span class="line">    <span class="keyword">for</span> (guint i = <span class="number">0</span>; i &lt; loader_configs-&gt;len; i++)</span><br><span class="line">    &#123;</span><br><span class="line">        OstreeBootconfigParser *config = loader_configs-&gt;pdata[i];</span><br><span class="line">        <span class="type">const</span> <span class="type">char</span> *title;</span><br><span class="line">        <span class="type">const</span> <span class="type">char</span> *options;</span><br><span class="line">        <span class="type">const</span> <span class="type">char</span> *kernel;</span><br><span class="line">        <span class="type">const</span> <span class="type">char</span> *initrd;</span><br><span class="line">        <span class="type">const</span> <span class="type">char</span> *devicetree;</span><br><span class="line">        <span class="type">char</span> *quoted_title = <span class="literal">NULL</span>;</span><br><span class="line">        <span class="type">char</span> *uuid = <span class="literal">NULL</span>;</span><br><span class="line">        <span class="type">char</span> *quoted_uuid = <span class="literal">NULL</span>;</span><br><span class="line"></span><br><span class="line">        title = ostree_bootconfig_parser_get (config, <span class="string">&quot;title&quot;</span>);</span><br><span class="line">        <span class="keyword">if</span> (!title)</span><br><span class="line">            title = <span class="string">&quot;(Untitled)&quot;</span>;</span><br><span class="line"></span><br><span class="line">        kernel = ostree_bootconfig_parser_get (config, <span class="string">&quot;linux&quot;</span>);</span><br><span class="line"></span><br><span class="line">        quoted_title = g_shell_quote (title);</span><br><span class="line">        uuid = g_strdup_printf (<span class="string">&quot;ostree-%u-%s&quot;</span>, (guint)i, grub2_boot_device_id);</span><br><span class="line">        quoted_uuid = g_shell_quote (uuid);</span><br><span class="line">        g_string_append_printf (output, <span class="string">&quot;menuentry %s --class gnu-linux --class gnu --class os --unrestricted %s &#123;\n&quot;</span>, quoted_title, quoted_uuid);</span><br><span class="line">        g_free (uuid);</span><br><span class="line">        g_free (quoted_title);</span><br><span class="line">        g_free (quoted_uuid);</span><br><span class="line"></span><br><span class="line">        <span class="comment">/* Hardcoded sections */</span></span><br><span class="line">        g_string_append (output, hardcoded_video);</span><br><span class="line">        g_string_append (output, hardcoded_insmods);</span><br><span class="line">        g_string_append (output, grub2_prepare_root_cache);</span><br><span class="line">        g_string_append_c (output, <span class="string">&#x27;\n&#x27;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (!kernel)</span><br><span class="line">            <span class="keyword">return</span> glnx_throw (error, <span class="string">&quot;No \&quot;linux\&quot; key in bootloader config&quot;</span>);</span><br><span class="line">        g_string_append (output, <span class="string">&quot;linux&quot;</span>);</span><br><span class="line">        <span class="keyword">if</span> (is_efi)</span><br><span class="line">            g_string_append (output, GRUB2_EFI_SUFFIX);</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            g_string_append (output, GRUB2_SUFFIX);</span><br><span class="line">        g_string_append_c (output, <span class="string">&#x27; &#x27;</span>);</span><br><span class="line">        g_string_append (output, kernel);</span><br><span class="line"></span><br><span class="line">        options = ostree_bootconfig_parser_get (config, <span class="string">&quot;options&quot;</span>);</span><br><span class="line">        <span class="keyword">if</span> (options)</span><br><span class="line">        &#123;</span><br><span class="line">            g_string_append_c (output, <span class="string">&#x27; &#x27;</span>);</span><br><span class="line">            g_string_append (output, options);</span><br><span class="line">        &#125;</span><br><span class="line">        g_string_append_c (output, <span class="string">&#x27;\n&#x27;</span>);</span><br><span class="line"></span><br><span class="line">        initrd = ostree_bootconfig_parser_get (config, <span class="string">&quot;initrd&quot;</span>);</span><br><span class="line">        <span class="keyword">if</span> (initrd)</span><br><span class="line">        &#123;</span><br><span class="line">            g_string_append (output, <span class="string">&quot;initrd&quot;</span>);</span><br><span class="line">            <span class="keyword">if</span> (is_efi)</span><br><span class="line">                g_string_append (output, GRUB2_EFI_SUFFIX);</span><br><span class="line">            <span class="keyword">else</span></span><br><span class="line">                g_string_append (output, GRUB2_SUFFIX);</span><br><span class="line">            g_string_append_c (output, <span class="string">&#x27; &#x27;</span>);</span><br><span class="line">            g_string_append (output, initrd);</span><br><span class="line">            g_string_append_c (output, <span class="string">&#x27;\n&#x27;</span>);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        devicetree = ostree_bootconfig_parser_get (config, <span class="string">&quot;devicetree&quot;</span>);</span><br><span class="line">        <span class="keyword">if</span> (devicetree)</span><br><span class="line">        &#123;</span><br><span class="line">            g_string_append (output, <span class="string">&quot;devicetree&quot;</span>);</span><br><span class="line">            g_string_append_c (output, <span class="string">&#x27; &#x27;</span>);</span><br><span class="line">            g_string_append (output, devicetree);</span><br><span class="line">            g_string_append_c (output, <span class="string">&#x27;\n&#x27;</span>);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        g_string_append (output, <span class="string">&quot;&#125;\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    gsize bytes_written;</span><br><span class="line">    <span class="keyword">if</span> (!g_output_stream_write_all (out_stream, output-&gt;str, output-&gt;len,</span><br><span class="line">                                  &amp;bytes_written, cancellable, error))</span><br><span class="line">        <span class="keyword">return</span> FALSE;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> TRUE;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="查看所属软件包"><a href="#查看所属软件包" class="headerlink" title="查看所属软件包"></a>查看所属软件包</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">root@fedora:/etc/grub.d# rpm <span class="attr">-qf</span> /usr/libexec/libostree/grub2-15_ostree</span><br><span class="line">ostree-grub2-2024.5-1.fc40.x86_64</span><br></pre></td></tr></table></figure>
+
+<h2 id="查询软件包提供者"><a href="#查询软件包提供者" class="headerlink" title="查询软件包提供者"></a>查询软件包提供者</h2><p>源码也是由 ostree 提供</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">root@fedora:/etc/grub.d# rpm <span class="attr">-qi</span> ostree-grub2</span><br><span class="line">Name        : ostree-grub2</span><br><span class="line">Version     : 2024.5</span><br><span class="line">Release     : 1.fc40</span><br><span class="line">Architecture: x86_64</span><br><span class="line">Install Date: 2024年04月15日 星期一 02时09分59秒</span><br><span class="line">Group       : Unspecified</span><br><span class="line">Size        : 2266</span><br><span class="line">License     : LGPL-2.0-or-later</span><br><span class="line">Signature   : RSA/SHA256, 2024年03月15日 星期五 07时19分33秒, Key ID 0727707ea15b79cc</span><br><span class="line">Source RPM  : ostree-2024.5-1.fc40.src.rpm</span><br><span class="line">Build Date  : 2024年03月15日 星期五 06时09分26秒</span><br><span class="line">Build Host  : buildhw-x86-08.iad2.fedoraproject.org</span><br><span class="line">Packager    : Fedora Project</span><br><span class="line">Vendor      : Fedora Project</span><br><span class="line">URL         : https://ostree.readthedocs.io/en/latest/</span><br><span class="line">Bug URL     : https://bugz.fedoraproject.org/ostree</span><br><span class="line">Summary     : GRUB2 integration <span class="keyword">for</span> OSTree</span><br><span class="line">Description :</span><br><span class="line">GRUB2 integration <span class="keyword">for</span> OSTree</span><br></pre></td></tr></table></figure>
+
+<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><p>ostree-grub2 安装时提供了 &#x2F;usr&#x2F;libexec&#x2F;libostree&#x2F;grub2-15_ostree , 并链接至 &#x2F;etc&#x2F;grub.d&#x2F;15_ostree，在重启前，执行 grub-mkconfig 操作，更新 grub 引导数据。</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/ostree/">#ostree</a>
+            
+              <a class="tag" href="/tags/grub/">#grub</a>
+            
+              <a class="tag" href="/tags/fedora/">#fedora</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2024/0650acf1b8.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">systemd 目录重定向</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2024/0633106365.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">ostree命令的基础用法</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2024/0699dea904.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#grub-d-%E4%B8%8B%E7%9A%84%E8%84%9A%E6%9C%AC"><span class="toc-text">grub.d 下的脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ostree-%E4%BF%AE%E6%94%B9-grub-%E5%BC%95%E5%AF%BC%E9%A1%B9"><span class="toc-text">ostree 修改 grub 引导项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0"><span class="toc-text">具体实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%89%80%E5%B1%9E%E8%BD%AF%E4%BB%B6%E5%8C%85"><span class="toc-text">查看所属软件包</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E8%AF%A2%E8%BD%AF%E4%BB%B6%E5%8C%85%E6%8F%90%E4%BE%9B%E8%80%85"><span class="toc-text">查询软件包提供者</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-text">结论</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

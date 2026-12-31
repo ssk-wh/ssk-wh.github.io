@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>智能指针-QScopedPointer · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="QScopedPointer Scope:范围/作用域 明确两个概念： 1、智能指针不是指针 2、智能指针持有实际指针 作用 这个指针的作用如名字一般，在作用域内使用的指针.在变量超出作用域范围时自动调用指针类型的析构函数进行销毁.（实际就是 利用栈的特性去管理堆上的内存 ） 构…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2022/0743023.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="智能指针-QScopedPointer · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="QScopedPointer Scope:范围/作用域 明确两个概念： 1、智能指针不是指针 2、智能指针持有实际指针 作用 这个指针的作用如名字一般，在作用域内使用的指针.在变量超出作用域范围时自动调用指针类型的析构函数进行销毁.（实际就是 利用栈的特性去管理堆上的内存 ） 构…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2022/0743023.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:206">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/C/">C++</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">智能指针-QScopedPointer</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2022-07-28T00:00:00.000Z">2022-07-28</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>1055 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>4 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2023-07-19</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/Qt/">#Qt</a>
+        
+          <a class="tag" href="/tags/%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/">#智能指针</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#QScopedPointer"><span class="toc-text">QScopedPointer</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">构造函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%90%E6%9E%84%E5%87%BD%E6%95%B0"><span class="toc-text">析构函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%A0%E9%99%A4%E5%99%A8"><span class="toc-text">删除器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%E8%A7%88"><span class="toc-text">方法一览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%99%85%E5%9C%BA%E6%99%AF"><span class="toc-text">实际场景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#QScopedArrayPointer"><span class="toc-text">QScopedArrayPointer</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E8%B5%8F%E6%9E%90"><span class="toc-text">源码赏析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><h1 id="QScopedPointer"><a href="#QScopedPointer" class="headerlink" title="QScopedPointer"></a>QScopedPointer</h1><p>Scope:范围&#x2F;作用域</p>
+<p>明确两个概念：</p>
+<p>1、智能指针不是指针</p>
+<p>2、智能指针持有实际指针</p>
+<h1 id="作用"><a href="#作用" class="headerlink" title="作用"></a>作用</h1><p>这个指针的作用如名字一般，在作用域内使用的指针.在变量超出作用域范围时自动调用指针类型的析构函数进行销毁.（实际就是<strong>利用栈的特性去管理堆上的内存</strong>）</p>
+<h2 id="构造函数"><a href="#构造函数" class="headerlink" title="构造函数"></a>构造函数</h2><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Cleanup = QScopedPointerDeleter&lt;T&gt; &gt;</span><br><span class="line"><span class="keyword">class</span> QScopedPointer</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">typedef</span> T *QScopedPointer:: *RestrictedBool;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">QScopedPointer</span><span class="params">(T *p = <span class="literal">nullptr</span>)</span> Q_DECL_NOTHROW : d(p)</span></span><br><span class="line"><span class="function">    &#123;</span></span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">...</span><br><span class="line">        </span><br><span class="line">    <span class="keyword">protected</span>:</span><br><span class="line">    T *d;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="built_in">Q_DISABLE_COPY</span>(QScopedPointer)</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>构造时传入T类型的指针p,并通过成员变量d进行保存(还是不由自主地感叹了下模板真好用^_^)</p>
+<p>构造函数比较简单,按照其实现,用法如下:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">QScopedPointer&lt;MyClass&gt; <span class="title">mc</span><span class="params">(<span class="keyword">new</span> MyClass)</span></span>;</span><br><span class="line"><span class="comment">// 和上面的用法相同</span></span><br><span class="line"><span class="function">QScopedPointer&lt;MyClass, QScopedPointerDeleter&gt; <span class="title">mc</span><span class="params">(<span class="keyword">new</span> MyClass)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<p>模板参数中的Cleanup默认使用的是QScopedPointerDeleter，即默认使用delete对指向的内存进行销毁。详见删除器小节。</p>
+<p>如果仔细一些，会发现构造函数中有如下一行代码，并进行了实现：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line">    <span class="keyword">typedef</span> T *QScopedPointer:: *RestrictedBool;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> defined(Q_QDOC)</span></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="keyword">operator</span> <span class="title">bool</span><span class="params">()</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">isNull</span>() ? <span class="literal">nullptr</span> : &amp;QScopedPointer::d;</span><br><span class="line">    &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="function"><span class="keyword">operator</span> <span class="title">RestrictedBool</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">isNull</span>() ? <span class="literal">nullptr</span> : &amp;QScopedPointer::d;</span><br><span class="line">    &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<p>这里其实是对隐式转换做了限制，避免用指针做比较时，除了转换成bool类型不能转换其他的类型,例如下面的代码会在编译期就提示你有错误：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">QScopedPointer&lt;Foo&gt; <span class="title">foo</span><span class="params">(<span class="literal">nullptr</span>)</span></span>;</span><br><span class="line"><span class="type">int</span> i = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">if</span> (foo &lt; i)</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p>以下用法是支持的：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">QScopedPointer&lt;Foo&gt; <span class="title">foo</span><span class="params">(<span class="literal">nullptr</span>)</span></span>;</span><br><span class="line"><span class="type">int</span> i = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">if</span> (foo)</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<h2 id="析构函数"><a href="#析构函数" class="headerlink" title="析构函数"></a>析构函数</h2><p>在QScopedPointer超出作用域后，智能指针本身(<strong>分配在栈上</strong>)会自动销毁，触发析构函数。在析构函数中，提供了统一的<code>**清理**</code>函数<strong>Cleanup::cleanup(oldD)</strong>,对oldD(<strong>智能指针指向的内存</strong>)进行销毁.</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">inline</span> ~<span class="built_in">QScopedPointer</span>()</span><br><span class="line">&#123;</span><br><span class="line">    T *oldD = <span class="keyword">this</span>-&gt;d;</span><br><span class="line">    Cleanup::<span class="built_in">cleanup</span>(oldD);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>关于Cleanup的介绍见下一小节.</p>
+<h2 id="删除器"><a href="#删除器" class="headerlink" title="删除器"></a>删除器</h2><p>QScopedPointer不仅适用于通过new操作符分配的单个内存和一组内存(数组),也可用于通过malloc进行分配的内存。同时，针对QObject的deleteLater特性，也有相关处理。这里要说一下他的Cleanup删除器(非专有名词，只有我这样称呼)的概念。<br>Cleanup用于超出作用域时自动销毁指针指向的内存，针对不同方式分配的内存，提供了不同的销毁方式：</p>
+<table>
+<thead>
+<tr>
+<th><strong>删除器种类</strong></th>
+<th><strong>如何销毁</strong></th>
+<th><strong>销毁内存的分配方式</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>QScopedPointerDeleter</td>
+<td>delete</td>
+<td>使用new分配的内存</td>
+</tr>
+<tr>
+<td>QScopedPointerArrayDeleter</td>
+<td>delet[]</td>
+<td>使用new []分配内存</td>
+</tr>
+<tr>
+<td>QScopedPointerPodDeleter</td>
+<td>free</td>
+<td>内存由malloc进行分配</td>
+</tr>
+<tr>
+<td>QScopedPointerObjectDeleteLater</td>
+<td>delateLater</td>
+<td>当你的指针为QObject类型时，并且处于一个QEventLoop中</td>
+</tr>
+</tbody></table>
+<p>你也可以实现自己的删除器，它们需要具有公共静态函数 void cleanup(T *pointer).</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// this QScopedPointer deletes its data using the delete[] operator:</span></span><br><span class="line">QScopedPointer&lt;<span class="type">int</span>, QScopedPointerArrayDeleter&lt;<span class="type">int</span>&gt; &gt; <span class="built_in">arrayPointer</span>(<span class="keyword">new</span> <span class="type">int</span>[<span class="number">42</span>]);</span><br><span class="line"></span><br><span class="line"><span class="comment">// this QScopedPointer frees its data using free():</span></span><br><span class="line"><span class="function">QScopedPointer&lt;<span class="type">int</span>, QScopedPointerPodDeleter&gt; <span class="title">podPointer</span><span class="params">(<span class="keyword">reinterpret_cast</span>&lt;<span class="type">int</span> *&gt;(malloc(<span class="number">42</span>)))</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// this struct calls &quot;myCustomDeallocator&quot; to delete the pointer</span></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">ScopedPointerCustomDeleter</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="keyword">inline</span> <span class="type">void</span> <span class="title">cleanup</span><span class="params">(MyCustomClass *pointer)</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="built_in">myCustomDeallocator</span>(pointer);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// QScopedPointer using a custom deleter:</span></span><br><span class="line"><span class="function">QScopedPointer&lt;MyCustomClass, ScopedPointerCustomDeleter&gt; <span class="title">customPointer</span><span class="params">(<span class="keyword">new</span> MyCustomClass)</span></span>;</span><br></pre></td></tr></table></figure>
+
+
+<h2 id="方法一览"><a href="#方法一览" class="headerlink" title="方法一览"></a>方法一览</h2><table>
+<thead>
+<tr>
+<th>原型</th>
+<th>接口说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>QScopedPointer(T *p &#x3D; …)</td>
+<td>Constructs this QScopedPointer instance and sets its pointer to p.</td>
+</tr>
+<tr>
+<td>~QScopedPointer()</td>
+<td>Destroys this QScopedPointer object. Delete the object its pointer points to.</td>
+</tr>
+<tr>
+<td>T * data() const</td>
+<td>Returns the value of the pointer referenced by this object. QScopedPointer still owns the object pointed to.</td>
+</tr>
+<tr>
+<td>T * get() const</td>
+<td>Same as data().</td>
+</tr>
+<tr>
+<td>bool isNull() const</td>
+<td>Returns true if this object is holding a pointer that is null.</td>
+</tr>
+<tr>
+<td>void reset(T *other &#x3D; …)</td>
+<td>Deletes the existing object it is pointing to (if any), and sets its pointer to other. QScopedPointer now owns other and will delete it in its destructor. To clear the pointer held without deleting the object it points to (and hence take ownership of the object), use take() instead.</td>
+</tr>
+<tr>
+<td>void swap(QScopedPointer&lt;T, Cleanup&gt; &amp;other)</td>
+<td>Swap this pointer with <em>other</em>.</td>
+</tr>
+<tr>
+<td>T * take()</td>
+<td>Returns the value of the pointer referenced by this object. The pointer of this QScopedPointer object will be reset to null. Callers of this function take ownership of the pointer.</td>
+</tr>
+<tr>
+<td>bool operator bool() const</td>
+<td>Returns true if this object is not null. This function is suitable for use in if-constructs, like:if (scopedPointer) {…} See also isNull().</td>
+</tr>
+<tr>
+<td>bool operator!() const</td>
+<td>Returns true if the pointer referenced by this object is null, otherwise returns false.See also isNull().</td>
+</tr>
+<tr>
+<td>T &amp; operator*() const</td>
+<td>Provides access to the scoped pointer’s object.If the contained pointer is null, behavior is undefined.See also isNull().</td>
+</tr>
+<tr>
+<td>T * operator-&gt;() const</td>
+<td>Provides access to the scoped pointer’s object.If the contained pointer is null, behavior is undefined.See also isNull().</td>
+</tr>
+</tbody></table>
+<h2 id="实际场景"><a href="#实际场景" class="headerlink" title="实际场景"></a>实际场景</h2><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">myFunction</span><span class="params">(<span class="type">bool</span> useSubClass)</span></span></span><br><span class="line"><span class="function">  </span>&#123;</span><br><span class="line">      MyClass *p = useSubClass ? <span class="keyword">new</span> <span class="built_in">MyClass</span>() : <span class="keyword">new</span> MySubClass;</span><br><span class="line">      QIODevice *device = <span class="built_in">handsOverOwnership</span>();</span><br><span class="line"></span><br><span class="line">      <span class="keyword">if</span> (m_value &gt; <span class="number">3</span>) &#123;</span><br><span class="line">          <span class="keyword">delete</span> p;</span><br><span class="line">          <span class="keyword">delete</span> device;</span><br><span class="line">          <span class="keyword">return</span>;</span><br><span class="line">      &#125;</span><br><span class="line"></span><br><span class="line">      <span class="keyword">try</span> &#123;</span><br><span class="line">          <span class="built_in">process</span>(device);</span><br><span class="line">      &#125;</span><br><span class="line">      <span class="keyword">catch</span> (...) &#123;</span><br><span class="line">          <span class="keyword">delete</span> p;</span><br><span class="line">          <span class="keyword">delete</span> device;</span><br><span class="line">          <span class="keyword">throw</span>;</span><br><span class="line">      &#125;</span><br><span class="line"></span><br><span class="line">      <span class="keyword">delete</span> p;</span><br><span class="line">      <span class="keyword">delete</span> device;</span><br><span class="line">  &#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果使用QScopedPointer,可以极大地较少代码量：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">myFunction</span><span class="params">(<span class="type">bool</span> useSubClass)</span></span></span><br><span class="line"><span class="function"> </span>&#123;</span><br><span class="line">     <span class="comment">// assuming that MyClass has a virtual destructor</span></span><br><span class="line">     <span class="function">QScopedPointer&lt;MyClass&gt; <span class="title">p</span><span class="params">(useSubClass ? <span class="keyword">new</span> MyClass() : <span class="keyword">new</span> MySubClass)</span></span>;</span><br><span class="line">     <span class="function">QScopedPointer&lt;QIODevice&gt; <span class="title">device</span><span class="params">(handsOverOwnership())</span></span>;</span><br><span class="line"></span><br><span class="line">     <span class="keyword">if</span> (m_value &gt; <span class="number">3</span>)</span><br><span class="line">         <span class="keyword">return</span>;</span><br><span class="line"></span><br><span class="line">     <span class="built_in">process</span>(device);</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
+
+<p>QScopedPointer intentionally has no copy constructor or assignment operator, such that ownership and lifetime is clearly communicated.<br>QScopedPointer故意去除了拷贝构造和赋值构造函数，因此指针不能被传递和复制，这样关于指针的所有权和生命周期就很明确(跟随智能指针的销毁而销毁).</p>
+<p>如果你的指针需要用const限定符去修饰，使用QScopedPointer后也是支持的</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">const</span> QWidget *<span class="type">const</span> p = <span class="keyword">new</span> <span class="built_in">QWidget</span>();</span><br><span class="line"><span class="comment">// is equivalent to:</span></span><br><span class="line"><span class="function"><span class="type">const</span> QScopedPointer&lt;<span class="type">const</span> QWidget&gt; <span class="title">p</span><span class="params">(<span class="keyword">new</span> QWidget())</span></span>;</span><br><span class="line"></span><br><span class="line">QWidget *<span class="type">const</span> p = <span class="keyword">new</span> <span class="built_in">QWidget</span>();</span><br><span class="line"><span class="comment">// is equivalent to:</span></span><br><span class="line"><span class="function"><span class="type">const</span> QScopedPointer&lt;QWidget&gt; <span class="title">p</span><span class="params">(<span class="keyword">new</span> QWidget())</span></span>;</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> QWidget *p = <span class="keyword">new</span> <span class="built_in">QWidget</span>();</span><br><span class="line"><span class="comment">// is equivalent to:</span></span><br><span class="line"><span class="function">QScopedPointer&lt;<span class="type">const</span> QWidget&gt; <span class="title">p</span><span class="params">(<span class="keyword">new</span> QWidget())</span></span>;</span><br><span class="line"> </span><br></pre></td></tr></table></figure>
+
+<h2 id="QScopedArrayPointer"><a href="#QScopedArrayPointer" class="headerlink" title="QScopedArrayPointer"></a>QScopedArrayPointer</h2><p>和QScopedPointer不同的是，他的删除器默认是QScopedPointerArrayDeleter，其他都差不多，我们了解即可</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Cleanup = QScopedPointerArrayDeleter&lt;T&gt; &gt;</span><br><span class="line"><span class="keyword">class</span> QScopedArrayPointer : <span class="keyword">public</span> QScopedPointer&lt;T, Cleanup&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Ptr&gt;</span><br><span class="line">    <span class="keyword">using</span> if_same_type = <span class="keyword">typename</span> std::enable_if&lt;std::is_same&lt;<span class="keyword">typename</span> std::remove_cv&lt;T&gt;::type, Ptr&gt;::value, <span class="type">bool</span>&gt;::type;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="title">QScopedArrayPointer</span><span class="params">()</span> : QScopedPointer&lt;T, Cleanup&gt;(nullptr) &#123;</span>&#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> D, if_same_type&lt;D&gt; = <span class="literal">true</span>&gt;</span><br><span class="line">    <span class="keyword">explicit</span> <span class="built_in">QScopedArrayPointer</span>(D *p)</span><br><span class="line">        : <span class="built_in">QScopedPointer</span>&lt;T, Cleanup&gt;(p)</span><br><span class="line">    &#123;</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="源码赏析"><a href="#源码赏析" class="headerlink" title="源码赏析"></a>源码赏析</h2><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/****************************************************************************</span></span><br><span class="line"><span class="comment">**</span></span><br><span class="line"><span class="comment">** Copyright (C) 2016 The Qt Company Ltd.</span></span><br><span class="line"><span class="comment">** Contact: https://www.qt.io/licensing/</span></span><br><span class="line"><span class="comment">**</span></span><br><span class="line"><span class="comment">** This file is part of the QtCore module of the Qt Toolkit.</span></span><br><span class="line"><span class="comment">**</span></span><br><span class="line"><span class="comment">** $QT_BEGIN_LICENSE:LGPL$</span></span><br><span class="line"><span class="comment">** Commercial License Usage</span></span><br><span class="line"><span class="comment">** Licensees holding valid commercial Qt licenses may use this file in</span></span><br><span class="line"><span class="comment">** accordance with the commercial license agreement provided with the</span></span><br><span class="line"><span class="comment">** Software or, alternatively, in accordance with the terms contained in</span></span><br><span class="line"><span class="comment">** a written agreement between you and The Qt Company. For licensing terms</span></span><br><span class="line"><span class="comment">** and conditions see https://www.qt.io/terms-conditions. For further</span></span><br><span class="line"><span class="comment">** information use the contact form at https://www.qt.io/contact-us.</span></span><br><span class="line"><span class="comment">**</span></span><br><span class="line"><span class="comment">** GNU Lesser General Public License Usage</span></span><br><span class="line"><span class="comment">** Alternatively, this file may be used under the terms of the GNU Lesser</span></span><br><span class="line"><span class="comment">** General Public License version 3 as published by the Free Software</span></span><br><span class="line"><span class="comment">** Foundation and appearing in the file LICENSE.LGPL3 included in the</span></span><br><span class="line"><span class="comment">** packaging of this file. Please review the following information to</span></span><br><span class="line"><span class="comment">** ensure the GNU Lesser General Public License version 3 requirements</span></span><br><span class="line"><span class="comment">** will be met: https://www.gnu.org/licenses/lgpl-3.0.html.</span></span><br><span class="line"><span class="comment">**</span></span><br><span class="line"><span class="comment">** GNU General Public License Usage</span></span><br><span class="line"><span class="comment">** Alternatively, this file may be used under the terms of the GNU</span></span><br><span class="line"><span class="comment">** General Public License version 2.0 or (at your option) the GNU General</span></span><br><span class="line"><span class="comment">** Public license version 3 or any later version approved by the KDE Free</span></span><br><span class="line"><span class="comment">** Qt Foundation. The licenses are as published by the Free Software</span></span><br><span class="line"><span class="comment">** Foundation and appearing in the file LICENSE.GPL2 and LICENSE.GPL3</span></span><br><span class="line"><span class="comment">** included in the packaging of this file. Please review the following</span></span><br><span class="line"><span class="comment">** information to ensure the GNU General Public License requirements will</span></span><br><span class="line"><span class="comment">** be met: https://www.gnu.org/licenses/gpl-2.0.html and</span></span><br><span class="line"><span class="comment">** https://www.gnu.org/licenses/gpl-3.0.html.</span></span><br><span class="line"><span class="comment">**</span></span><br><span class="line"><span class="comment">** $QT_END_LICENSE$</span></span><br><span class="line"><span class="comment">**</span></span><br><span class="line"><span class="comment">****************************************************************************/</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> QSCOPEDPOINTER_H</span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> QSCOPEDPOINTER_H</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QtCore/qglobal.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdlib.h&gt;</span></span></span><br><span class="line"></span><br><span class="line">QT_BEGIN_NAMESPACE</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">QScopedPointerDeleter</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function"><span class="type">static</span> <span class="keyword">inline</span> <span class="type">void</span> <span class="title">cleanup</span><span class="params">(T *pointer)</span></span></span><br><span class="line"><span class="function">        </span>&#123;</span><br><span class="line">            <span class="comment">// Enforce a complete type.</span></span><br><span class="line">            <span class="comment">// If you get a compile error here, read the section on forward declared</span></span><br><span class="line">            <span class="comment">// classes in the QScopedPointer documentation.</span></span><br><span class="line">            <span class="keyword">typedef</span> <span class="type">char</span> IsIncompleteType[ <span class="keyword">sizeof</span>(T) ? <span class="number">1</span> : <span class="number">-1</span> ];</span><br><span class="line">            (<span class="type">void</span>) <span class="keyword">sizeof</span>(IsIncompleteType);</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">delete</span> pointer;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">QScopedPointerArrayDeleter</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="keyword">inline</span> <span class="type">void</span> <span class="title">cleanup</span><span class="params">(T *pointer)</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="comment">// Enforce a complete type.</span></span><br><span class="line">        <span class="comment">// If you get a compile error here, read the section on forward declared</span></span><br><span class="line">        <span class="comment">// classes in the QScopedPointer documentation.</span></span><br><span class="line">        <span class="keyword">typedef</span> <span class="type">char</span> IsIncompleteType[ <span class="keyword">sizeof</span>(T) ? <span class="number">1</span> : <span class="number">-1</span> ];</span><br><span class="line">        (<span class="type">void</span>) <span class="keyword">sizeof</span>(IsIncompleteType);</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">delete</span> [] pointer;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">QScopedPointerPodDeleter</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="keyword">inline</span> <span class="type">void</span> <span class="title">cleanup</span><span class="params">(<span class="type">void</span> *pointer)</span> </span>&#123; <span class="keyword">if</span> (pointer) <span class="built_in">free</span>(pointer); &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> QT_NO_QOBJECT</span></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">QScopedPointerObjectDeleteLater</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="type">static</span> <span class="keyword">inline</span> <span class="type">void</span> <span class="title">cleanup</span><span class="params">(T *pointer)</span> </span>&#123; <span class="keyword">if</span> (pointer) pointer-&gt;<span class="built_in">deleteLater</span>(); &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">QObject</span>;</span><br><span class="line"><span class="keyword">typedef</span> QScopedPointerObjectDeleteLater&lt;QObject&gt; QScopedPointerDeleteLater;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Cleanup = QScopedPointerDeleter&lt;T&gt; &gt;</span><br><span class="line"><span class="keyword">class</span> QScopedPointer</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">typedef</span> T *QScopedPointer:: *RestrictedBool;</span><br><span class="line">    <span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">QScopedPointer</span><span class="params">(T *p = <span class="literal">nullptr</span>)</span> Q_DECL_NOTHROW : d(p)</span></span><br><span class="line"><span class="function">    &#123;</span></span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">inline</span> ~<span class="built_in">QScopedPointer</span>()</span><br><span class="line">    &#123;</span><br><span class="line">        T *oldD = <span class="keyword">this</span>-&gt;d;</span><br><span class="line">        Cleanup::<span class="built_in">cleanup</span>(oldD);</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">inline</span> T &amp;<span class="keyword">operator</span>*() <span class="type">const</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">Q_ASSERT</span>(d);</span><br><span class="line">        <span class="keyword">return</span> *d;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    T *<span class="keyword">operator</span>-&gt;() <span class="type">const</span> Q_DECL_NOTHROW</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">return</span> d;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="type">bool</span> <span class="keyword">operator</span>!() <span class="type">const</span> Q_DECL_NOTHROW</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">return</span> !d;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="meta">#<span class="keyword">if</span> defined(Q_QDOC)</span></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="keyword">operator</span> <span class="title">bool</span><span class="params">()</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">isNull</span>() ? <span class="literal">nullptr</span> : &amp;QScopedPointer::d;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="function"><span class="keyword">operator</span> <span class="title">RestrictedBool</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">isNull</span>() ? <span class="literal">nullptr</span> : &amp;QScopedPointer::d;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line">    </span><br><span class="line">    <span class="function">T *<span class="title">data</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> d;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="function">T *<span class="title">get</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> d;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">isNull</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> !d;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">reset</span><span class="params">(T *other = <span class="literal">nullptr</span>)</span> <span class="title">Q_DECL_NOEXCEPT_EXPR</span><span class="params">(<span class="keyword">noexcept</span>(Cleanup::cleanup(std::declval&lt;T *&gt;())))</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (d == other)</span><br><span class="line">            <span class="keyword">return</span>;</span><br><span class="line">        T *oldD = d;</span><br><span class="line">        d = other;</span><br><span class="line">        Cleanup::<span class="built_in">cleanup</span>(oldD);</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="function">T *<span class="title">take</span><span class="params">()</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        T *oldD = d;</span><br><span class="line">        d = <span class="literal">nullptr</span>;</span><br><span class="line">        <span class="keyword">return</span> oldD;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">swap</span><span class="params">(QScopedPointer&lt;T, Cleanup&gt; &amp;other)</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="built_in">qSwap</span>(d, other.d);</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">typedef</span> T *pointer;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">protected</span>:</span><br><span class="line">    T *d;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">private</span>:</span><br><span class="line">    <span class="built_in">Q_DISABLE_COPY</span>(QScopedPointer)</span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>, <span class="keyword">class</span> <span class="title class_">Cleanup</span>&gt;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>==(<span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;lhs, <span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;rhs) Q_DECL_NOTHROW</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> lhs.<span class="built_in">data</span>() == rhs.<span class="built_in">data</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>, <span class="keyword">class</span> <span class="title class_">Cleanup</span>&gt;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>!=(<span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;lhs, <span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;rhs) Q_DECL_NOTHROW</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> lhs.<span class="built_in">data</span>() != rhs.<span class="built_in">data</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>, <span class="keyword">class</span> <span class="title class_">Cleanup</span>&gt;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>==(<span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;lhs, std::<span class="type">nullptr_t</span>) Q_DECL_NOTHROW</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> lhs.<span class="built_in">isNull</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>, <span class="keyword">class</span> <span class="title class_">Cleanup</span>&gt;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>==(std::<span class="type">nullptr_t</span>, <span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;rhs) Q_DECL_NOTHROW</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> rhs.<span class="built_in">isNull</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>, <span class="keyword">class</span> <span class="title class_">Cleanup</span>&gt;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>!=(<span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;lhs, std::<span class="type">nullptr_t</span>) Q_DECL_NOTHROW</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> !lhs.<span class="built_in">isNull</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>, <span class="keyword">class</span> <span class="title class_">Cleanup</span>&gt;</span><br><span class="line"><span class="keyword">inline</span> <span class="type">bool</span> <span class="keyword">operator</span>!=(std::<span class="type">nullptr_t</span>, <span class="type">const</span> QScopedPointer&lt;T, Cleanup&gt; &amp;rhs) Q_DECL_NOTHROW</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> !rhs.<span class="built_in">isNull</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>, <span class="keyword">class</span> <span class="title class_">Cleanup</span>&gt;</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="type">void</span> <span class="title">swap</span><span class="params">(QScopedPointer&lt;T, Cleanup&gt; &amp;p1, QScopedPointer&lt;T, Cleanup&gt; &amp;p2)</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function"></span>&#123; p1.<span class="built_in">swap</span>(p2); &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Cleanup = QScopedPointerArrayDeleter&lt;T&gt; &gt;</span><br><span class="line"><span class="keyword">class</span> QScopedArrayPointer : <span class="keyword">public</span> QScopedPointer&lt;T, Cleanup&gt;</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Ptr&gt;</span><br><span class="line"><span class="keyword">using</span> if_same_type = <span class="keyword">typename</span> std::enable_if&lt;std::is_same&lt;<span class="keyword">typename</span> std::remove_cv&lt;T&gt;::type, Ptr&gt;::value, <span class="type">bool</span>&gt;::type;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="title">QScopedArrayPointer</span><span class="params">()</span> : QScopedPointer&lt;T, Cleanup&gt;(nullptr) &#123;</span>&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> D, if_same_type&lt;D&gt; = <span class="literal">true</span>&gt;</span><br><span class="line"><span class="keyword">explicit</span> <span class="built_in">QScopedArrayPointer</span>(D *p)</span><br><span class="line">: <span class="built_in">QScopedPointer</span>&lt;T, Cleanup&gt;(p)</span><br><span class="line">&#123;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">inline</span> T &amp;<span class="keyword">operator</span>[](<span class="type">int</span> i)</span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> <span class="keyword">this</span>-&gt;d[i];</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">inline</span> <span class="type">const</span> T &amp;<span class="keyword">operator</span>[](<span class="type">int</span> i) <span class="type">const</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">return</span> <span class="keyword">this</span>-&gt;d[i];</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">swap</span><span class="params">(QScopedArrayPointer &amp;other)</span> Q_DECL_NOTHROW <span class="comment">// prevent QScopedPointer &lt;-&gt;QScopedArrayPointer swaps</span></span></span><br><span class="line"><span class="function"></span>&#123; QScopedPointer&lt;T, Cleanup&gt;::<span class="built_in">swap</span>(other); &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line"><span class="function"><span class="keyword">explicit</span> <span class="keyword">inline</span> <span class="title">QScopedArrayPointer</span><span class="params">(<span class="type">void</span> *)</span> </span>&#123;</span><br><span class="line"><span class="comment">// Enforce the same type.</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// If you get a compile error here, make sure you declare</span></span><br><span class="line"><span class="comment">// QScopedArrayPointer with the same template type as you pass to the</span></span><br><span class="line"><span class="comment">// constructor. See also the QScopedPointer documentation.</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// Storing a scalar array as a pointer to a different type is not</span></span><br><span class="line"><span class="comment">// allowed and results in undefined behavior.</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="built_in">Q_DISABLE_COPY</span>(QScopedArrayPointer)</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Cleanup&gt;</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="type">void</span> <span class="title">swap</span><span class="params">(QScopedArrayPointer&lt;T, Cleanup&gt; &amp;lhs, QScopedArrayPointer&lt;T, Cleanup&gt; &amp;rhs)</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function"></span>&#123; lhs.<span class="built_in">swap</span>(rhs); &#125;</span><br><span class="line"></span><br><span class="line">QT_END_NAMESPACE</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span> <span class="comment">// QSCOPEDPOINTER_H</span></span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="附录"><a href="#附录" class="headerlink" title="附录"></a>附录</h2><blockquote>
+<p>本文资料为以下链接的总结，可能大量借鉴其中内容，仅做分享之用，如有侵权，告知必删。</p>
+</blockquote>
+<p><a href="https://doc.qt.io/qt-6/qscopedpointer.html" target="_blank" rel="noopener noreferrer">QScopedPointer Class</a></p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/Qt/">#Qt</a>
+            
+              <a class="tag" href="/tags/%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/">#智能指针</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2022/0948202.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">窗口属性</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2022/0729301.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">智能指针简介</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2022/0743023.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#QScopedPointer"><span class="toc-text">QScopedPointer</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">构造函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%90%E6%9E%84%E5%87%BD%E6%95%B0"><span class="toc-text">析构函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%A0%E9%99%A4%E5%99%A8"><span class="toc-text">删除器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%E8%A7%88"><span class="toc-text">方法一览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%99%85%E5%9C%BA%E6%99%AF"><span class="toc-text">实际场景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#QScopedArrayPointer"><span class="toc-text">QScopedArrayPointer</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E8%B5%8F%E6%9E%90"><span class="toc-text">源码赏析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

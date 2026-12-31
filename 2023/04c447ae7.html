@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>基于lightdm开发轻量版greeter · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="lightdm是什么 lightdm/LightDM，全称”Light Display Manager”。是 linux 操作系统中的一种轻量级显示管理器，用于显示登录屏幕并处理用户登录。适用于 gnome、kde、xfce 和l xde 等不同的桌面环境，并且相对于其他登录管理…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2023/04c447ae7.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="基于lightdm开发轻量版greeter · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="lightdm是什么 lightdm/LightDM，全称”Light Display Manager”。是 linux 操作系统中的一种轻量级显示管理器，用于显示登录屏幕并处理用户登录。适用于 gnome、kde、xfce 和l xde 等不同的桌面环境，并且相对于其他登录管理…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2023/04c447ae7.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:258">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Linux/">Linux</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">基于lightdm开发轻量版greeter</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2023-04-10T16:09:19.000Z">2023-04-10</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>1054 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>3 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2024-06-03</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/lightdm/">#lightdm</a>
+        
+          <a class="tag" href="/tags/greeter/">#greeter</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#lightdm%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">lightdm是什么</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#greeter%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">greeter是什么</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BC%80%E5%8F%91%E5%BA%93"><span class="toc-text">开发库</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B"><span class="toc-text">示例</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E9%AA%8C%E8%AF%81"><span class="toc-text">如何验证</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><h1 id="lightdm是什么"><a href="#lightdm是什么" class="headerlink" title="lightdm是什么"></a>lightdm是什么</h1><p>lightdm&#x2F;LightDM，全称”Light Display Manager”。是 linux 操作系统中的一种轻量级显示管理器，用于显示登录屏幕并处理用户登录。适用于 gnome、kde、xfce  和l xde 等不同的桌面环境，并且相对于其他登录管理器来说，占用的系统资源较少，启动速度也较快。</p>
+<p>常见的登录管理器包括：</p>
+<p>GDM (GNOME Display Manager)<br>SDDM (Simple Desktop Display Manager)<br>LightDM<br>XDM (X Display Manager)<br>KDM (KDE Display Manager)</p>
+<p>还有其他一些较少使用的登录管理器，如SLiM和Entrance等。</p>
+<h1 id="greeter是什么"><a href="#greeter是什么" class="headerlink" title="greeter是什么"></a>greeter是什么</h1><p>greeter 是 LightDM 登录管理器的用户界面。它提供了一个简单而美观的图形化界面，用户可以使用该界面登录到他们的系统。</p>
+<p>业界常见的 greeter 包括：</p>
+<table>
+<thead>
+<tr>
+<th>greeter名称</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>unity greeter</td>
+<td>这是 ubuntu使用的默认greeter，具有现代化的外观和感觉。它支持用户切换、自定义背景和语言。</td>
+</tr>
+<tr>
+<td>lightdm webkit2 greeter</td>
+<td>这个greeter使用webkit2引擎，支持html5和css3，提供了更灵活的自定义选项。</td>
+</tr>
+<tr>
+<td>slick greeter</td>
+<td>这个greeter具有紧凑的设计和简单的配置。它支持用户切换、自定义背景和语言。</td>
+</tr>
+<tr>
+<td>gtk+ greeter</td>
+<td>这个greeter采用gtk +工具包，支持多种语言和主题。</td>
+</tr>
+<tr>
+<td>lxde greeter</td>
+<td>这个greeter轻量级、快速，并具有直观的用户界面。它支持自定义主题、多个用户和面孔浏览功能。</td>
+</tr>
+<tr>
+<td>pantheon greeter</td>
+<td>这个greeter是 elementary os 的默认greeter，具有干净的设计和响应式布局。它支持用户切换、自定义背景和语言。</td>
+</tr>
+</tbody></table>
+<p>这只是其中的一些示例，还有其他许多基于 LightDM 的可用 greeter 。</p>
+<h1 id="开发库"><a href="#开发库" class="headerlink" title="开发库"></a>开发库</h1><p>liblightdm-qt5-3-dev 是一个用于与lightdm显示管理器交互的qt应用程序开发包。它包含了 lightdm qt 库的头文件和静态库。开发人员可以使用该软件包创建自定义登录界面或在他们的应用程序中添加其他lightdm功能。</p>
+<p>安装开发包<br><code>sudo apt install liblightdm-qt5-3-dev</code></p>
+<p>在此软件包中，提供了以下四个类，这些类足以为您的greeter应用程序提供支持</p>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>greeter.h</td>
+<td>提供认证、回填密码、错误提示、语言设置、会话同步等功能</td>
+</tr>
+<tr>
+<td>power.h</td>
+<td>判断是否支持待机、休眠、关机、重启等操作以及待机、休眠、关机、重启接口</td>
+</tr>
+<tr>
+<td>sessionsmodel.h</td>
+<td>继承自QAbstractListModel，封装了所有的会话列表，数据一般源自&#x2F;usr&#x2F;share&#x2F;xsessions目录中的配置文件</td>
+</tr>
+<tr>
+<td>usersmodel.h</td>
+<td>继承自QAbstractListModel，封装了所有的用户信息</td>
+</tr>
+</tbody></table>
+<h1 id="示例"><a href="#示例" class="headerlink" title="示例"></a>示例</h1><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;greeter.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QApplication&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QLineEdit&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QVBoxLayout&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QPushButton&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QListView&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QComboBox&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QDebug&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QLightDM/Greeter&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QLightDM/SessionsModel&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QLightDM/UsersModel&gt;</span></span></span><br><span class="line"></span><br><span class="line">Greeter::<span class="built_in">Greeter</span>(QWidget *parent)</span><br><span class="line">    : <span class="built_in">QWidget</span>(parent)</span><br><span class="line">    , <span class="built_in">m_layout</span>(<span class="keyword">new</span> <span class="built_in">QVBoxLayout</span>(<span class="keyword">this</span>))</span><br><span class="line">    , <span class="built_in">passwordEdit</span>(<span class="keyword">new</span> <span class="built_in">QLineEdit</span>(<span class="keyword">this</span>))</span><br><span class="line">    , <span class="built_in">m_userList</span>(<span class="keyword">new</span> <span class="built_in">QListView</span>(<span class="keyword">this</span>))</span><br><span class="line">    , <span class="built_in">m_sessionCbx</span>(<span class="keyword">new</span> <span class="built_in">QComboBox</span>(<span class="keyword">this</span>))</span><br><span class="line">    , <span class="built_in">m_loginBtn</span>(<span class="keyword">new</span> <span class="built_in">QPushButton</span>(<span class="string">&quot;Login&quot;</span>, <span class="keyword">this</span>))</span><br><span class="line">    , <span class="built_in">m_greeter</span>(<span class="keyword">new</span> QLightDM::<span class="built_in">Greeter</span>(<span class="keyword">this</span>))</span><br><span class="line">&#123;</span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> QT_DEBUG</span></span><br><span class="line">    <span class="keyword">if</span> (!m_greeter-&gt;<span class="built_in">connectSync</span>()) &#123;</span><br><span class="line">        <span class="built_in">qWarning</span>() &lt;&lt; <span class="string">&quot;connect sync failed&quot;</span>;</span><br><span class="line">        <span class="built_in">close</span>();</span><br><span class="line">    &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">initUI</span>();</span><br><span class="line">    <span class="built_in">initConnections</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Greeter::initUI</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    m_layout-&gt;<span class="built_in">addWidget</span>(m_userList);</span><br><span class="line">    m_layout-&gt;<span class="built_in">addWidget</span>(passwordEdit);</span><br><span class="line">    m_layout-&gt;<span class="built_in">addWidget</span>(m_sessionCbx);</span><br><span class="line">    m_layout-&gt;<span class="built_in">addWidget</span>(m_loginBtn);</span><br><span class="line"></span><br><span class="line">    m_userList-&gt;<span class="built_in">setModel</span>(<span class="keyword">new</span> QLightDM::<span class="built_in">UsersModel</span>(<span class="keyword">this</span>));</span><br><span class="line">    m_userList-&gt;<span class="built_in">setCurrentIndex</span>(<span class="built_in">QModelIndex</span>());</span><br><span class="line">    m_sessionCbx-&gt;<span class="built_in">setModel</span>(<span class="keyword">new</span> QLightDM::<span class="built_in">SessionsModel</span>(<span class="keyword">this</span>));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Greeter::initConnections</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="built_in">connect</span>(m_loginBtn, &amp;QPushButton::clicked, <span class="keyword">this</span>, &amp;Greeter::onLogin);</span><br><span class="line">    <span class="built_in">connect</span>(m_greeter, &amp;QLightDM::Greeter::authenticationComplete, <span class="keyword">this</span>, &amp;Greeter::onAuthenticationComplete);</span><br><span class="line">    <span class="built_in">connect</span>(m_greeter, &amp;QLightDM::Greeter::showPrompt, <span class="keyword">this</span>, &amp;Greeter::onShowPrompt);</span><br><span class="line">    <span class="built_in">connect</span>(m_greeter, &amp;QLightDM::Greeter::showMessage, <span class="keyword">this</span>, &amp;Greeter::onShowMessage);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Greeter::onLogin</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="comment">// cancel authentication</span></span><br><span class="line">    <span class="keyword">if</span> (m_greeter-&gt;<span class="built_in">inAuthentication</span>()) &#123;</span><br><span class="line">        m_greeter-&gt;<span class="built_in">cancelAuthentication</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// start authentication</span></span><br><span class="line">    QModelIndex currentIndex = m_userList-&gt;<span class="built_in">currentIndex</span>();</span><br><span class="line">    <span class="keyword">if</span> (currentIndex.<span class="built_in">isValid</span>() &amp;&amp; !m_greeter-&gt;<span class="built_in">inAuthentication</span>()) &#123;</span><br><span class="line">        m_greeter-&gt;<span class="built_in">authenticate</span>(currentIndex.<span class="built_in">data</span>(QLightDM::UsersModel::NameRole).<span class="built_in">toString</span>());</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        <span class="built_in">qWarning</span>() &lt;&lt; <span class="string">&quot;user list index is invalid or greeter is in authentication&quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Greeter::onAuthenticationComplete</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (m_greeter-&gt;<span class="built_in">isAuthenticated</span>()) &#123;</span><br><span class="line">        <span class="type">int</span> index = m_sessionCbx-&gt;<span class="built_in">currentIndex</span>();</span><br><span class="line">        m_greeter-&gt;<span class="built_in">startSessionSync</span>(m_sessionCbx-&gt;<span class="built_in">itemData</span>(index, QLightDM::SessionsModel::IdRole).<span class="built_in">toString</span>());</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        passwordEdit-&gt;<span class="built_in">setPlaceholderText</span>(<span class="string">&quot;Incorrect password, please try again&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Greeter::onShowPrompt</span><span class="params">(<span class="type">const</span> QString &amp;text, <span class="type">int</span> type)</span> </span>&#123;</span><br><span class="line">    <span class="built_in">qDebug</span>() &lt;&lt; text &lt;&lt; <span class="keyword">static_cast</span>&lt;QLightDM::Greeter::PromptType&gt;(type);</span><br><span class="line">    m_greeter-&gt;<span class="built_in">respond</span>(passwordEdit-&gt;<span class="built_in">text</span>());</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">Greeter::onShowMessage</span><span class="params">(QString text, <span class="type">int</span> type)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="built_in">qDebug</span>() &lt;&lt; text &lt;&lt; <span class="keyword">static_cast</span>&lt;QLightDM::Greeter::MessageType&gt;(type);</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p><img loading="lazy" decoding="async" src="/2023/04c447ae7/2.png"></p>
+<p><code>Greeter</code>类实现了一个简单的登录界面，该界面包括以下几个要素：</p>
+<p>账户列表：在该列表中列出了所有可用的用户账户，用户可以通过选中所需账户来进入其对应账户的登录页面。<br>密码输入框：在该输入框中，用户需要输入与所选账户对应的密码信息才能完成登录操作。<br>下拉列表：该下拉列表提供多个会话文件的选择，这些会话文件定义了一些桌面设置和应用程序的配置等信息，用户可以从中选择自己喜欢的会话选项。<br>登录按钮：当用户输入正确的密码并选择所需的会话后，可以点击此按钮以完成整个登录过程。</p>
+<p>为用户提供了一个简易的登录界面，使得用户可以方便地完成登录操作，并在多个会话配置中选择最适合自己的会话选项。</p>
+<p><strong>示例程序</strong></p>
+<p><a href="https://github.com/ssk-wh/ssk-wh.github.io/raw/master/files/lighter-greeter.zip" target="_blank" rel="noopener noreferrer">完整demo</a></p>
+<h1 id="如何验证"><a href="#如何验证" class="headerlink" title="如何验证"></a>如何验证</h1><blockquote>
+<p><span style="color:red">在您操作之前，请确保您拥有相关的领域知识，在碰到意外时能及时保存您的数据资产，否则请止步。</span></p>
+</blockquote>
+<p>在 <code>/usr/share/xgreeters</code> 目录中创建 lighter-greeter.desktop ,内容如下：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[Desktop Entry]</span></span><br><span class="line"><span class="attr">Name</span>=Lighter Greeter</span><br><span class="line"><span class="attr">Comment</span>=Lighter Greeter</span><br><span class="line"><span class="attr">Exec</span>=[修改为上面的demo编译出的二进制文件的具体路径]</span><br><span class="line"><span class="attr">Type</span>=Application</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>修改lightdm的配置文件，让 lightdm 在启动时拉起自定义的 greeter 启动文件</p>
+<p><code>sudo vim /etc/lightdm/lightdm.conf</code></p>
+<p>在<code>[Seat:*]</code>组中的修改以下两行信息(如果不存在需要手动添加)</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">greeter-session</span>=lighter-greeter</span><br><span class="line"><span class="attr">user-session</span>=deepin</span><br></pre></td></tr></table></figure>
+
+
+<p><img loading="lazy" decoding="async" src="/2023/04c447ae7/1.png"></p>
+<p>保存退出重启电脑即可。</p>
+<h1 id="附录"><a href="#附录" class="headerlink" title="附录"></a>附录</h1><p><a href="https://launchpad.net/lightdm" target="_blank" rel="noopener noreferrer">Light Display Manager</a></p>
+<p><a href="https://zh.wikipedia.org/wiki/LightDM" target="_blank" rel="noopener noreferrer">LightDM</a></p>
+<p><a href="https://github.com/surlykke/qt-lightdm-greeter" target="_blank" rel="noopener noreferrer">qt-lightdm-greeter</a></p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/lightdm/">#lightdm</a>
+            
+              <a class="tag" href="/tags/greeter/">#greeter</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2023/049f87bd8f.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">文章模板</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2023/04196.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">通过live系统重置密码</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2023/04c447ae7.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#lightdm%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">lightdm是什么</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#greeter%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">greeter是什么</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BC%80%E5%8F%91%E5%BA%93"><span class="toc-text">开发库</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B"><span class="toc-text">示例</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E9%AA%8C%E8%AF%81"><span class="toc-text">如何验证</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

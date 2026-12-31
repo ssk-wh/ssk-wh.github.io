@@ -1,0 +1,580 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>Icon Theme Specification(图标主题规范) · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="原文链接： https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html 概述 图标主题是一种使应用程序的图标具有统一外观和感觉的机制。当用户选择一个特定的图标主题时，系统会使…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2023/058916a55.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Icon Theme Specification(图标主题规范) · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="原文链接： https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html 概述 图标主题是一种使应用程序的图标具有统一外观和感觉的机制。当用户选择一个特定的图标主题时，系统会使…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2023/058916a55.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:172">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Freedesktop/">Freedesktop</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">Icon Theme Specification(图标主题规范)</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2023-05-03T21:42:27.000Z">2023-05-03</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>3634 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>11 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2023-07-19</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/%E6%A0%87%E5%87%86/">#标准</a>
+        
+          <a class="tag" href="/tags/XDG/">#XDG</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A6%82%E8%BF%B0"><span class="toc-text">概述</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9A%E4%B9%89"><span class="toc-text">定义</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95%E5%B8%83%E5%B1%80"><span class="toc-text">目录布局</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86-Keys"><span class="toc-text">标准 Keys</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95-Keys"><span class="toc-text">目录  Keys</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BE%E6%A0%87-Keys"><span class="toc-text">图标 Keys</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Context"><span class="toc-text">Context</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9B%BE%E6%A0%87%E6%9F%A5%E6%89%BE"><span class="toc-text">图标查找</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BE%8B%E5%AD%90"><span class="toc-text">例子</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F%E5%9B%BE%E6%A0%87"><span class="toc-text">安装应用程序图标</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">实现说明</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><p>原文链接：<a href="https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html" target="_blank" rel="noopener noreferrer">https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html</a></p>
+<h1 id="概述"><a href="#概述" class="headerlink" title="概述"></a>概述</h1><p>图标主题是一种使应用程序的图标具有统一外观和感觉的机制。当用户选择一个特定的图标主题时，系统会使用该主题中的图标来渲染所有应用程序的图标。图标主题最初用于桌面文件规范中的图标字段，但在其他场景下也可以发挥作用，例如 mimetype 图标。</p>
+<p>从程序员的角度来看，图标主题只是一种映射机制。给定一组目录和主题名称，它将从图标名称和标称图标大小映射到图标文件名。这样，应用程序可以使用相应的图标文件来显示其图标，而无需直接指定文件路径或图标文件名。</p>
+<span id="more"></span>
+
+
+
+<h1 id="定义"><a href="#定义" class="headerlink" title="定义"></a>定义</h1><p>图标主题：图标主题是一组命令的图标文件，它可以根据图标名和给定大小映射到具体的文件。主题也支持从其他主题继承，从而很好的扩展当前主题的功能。<br>图标文件：图标文件是可以加载并用作图标的图像。支持的图像文件格式为 PNG、XPM 和 SVG。PNG 是比较推荐的位图格式，SVG 用于矢量化图标。由于向后兼容的原因，支持 XPM 格式，不建议新主题使用 XPM 文件。(对 SVG 的支持是可选的。)<br>基础目录：在一组称为基本目录的目录中搜索图标和主题。主题存储在基本目录的子目录中。<br>图标比例：在非常高密度（高 dpi）的屏幕上，通常会缩放 UI 以避免 UI 太小以至于难以看到。为了支持这个图标可以有一个目标比例，描述他们被设计的比例因子。例如，目录大小为 48 但比例为 2x 的图标将是 96x96 像素，但设计为具有与比例为 1x 的 48x48 图标相同的细节级别。这可用于高密度显示器，其中 48x48 图标会太小（或放大后很难看），而普通的 96x96 图标会有很多细节很难看清。</p>
+<h1 id="目录布局"><a href="#目录布局" class="headerlink" title="目录布局"></a>目录布局</h1><p>在一组目录中查找图标和主题。默认情况下，应用程序应<strong>顺序查找</strong>以下目录 </p>
+<blockquote>
+<p>$HOME&#x2F;.icons（为了向后兼容）、<br>$XDG_DATA_DIRS&#x2F;icons<br>&#x2F;usr&#x2F;share&#x2F;pixmaps</p>
+</blockquote>
+<p>应用程序可以进一步将它们自己的图标目录添加到此列表中，用户可以扩展或更改列表（以应用程序&#x2F;桌面的特定方式）。在这些目录中的每一个中，主题都存储为子目录。通过具有相同名称的子目录，主题可以分布在多个基本目录中。这样用户就可以扩展和覆盖系统主题。</p>
+<p>为了让第三方应用程序有地方安装它们的图标，应该<strong>始终存在一个名为“hicolor” [<a href="https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html#ftn.idm46015176462592" target="_blank" rel="noopener noreferrer">1]</a>的主题</strong>。hicolor 主题的数据可从以下网址下载：<a href="http://www.freedesktop.org/software/icon-theme/" target="_blank" rel="noopener noreferrer">http://www.freedesktop.org/software/icon-theme/</a> 。</p>
+<p>如果<strong>在当前主题中找不到图标，则需要在“hicolor”主题中查找实现</strong>。</p>
+<p>每个主题都存储为基本目录的子目录。尽管主题指定的用户可见名称可能不同，但主题的内部名称始终是子目录的名称。因此，主题名称区分大小写，并且仅限于 ASCII 字符。主题名称也可能不包含逗号或空格。</p>
+<p>在至少一个<strong>主题目录中必须有一个名为 index.theme 的文件来描述主题</strong>。使用按顺序搜索基本目录时找到的第一个 index.theme。该文件描述了主题的一般属性。</p>
+<p>在主题目录中还有一组包含图像文件的子目录。每个目录都包含为特定标称图标大小和比例设计的图标，如 index.theme 文件所述。子目录允许有几层深，例如主题“hicolor”中的子目录“48x48&#x2F;apps”最终将位于 $basedir&#x2F;hicolor&#x2F;48x48&#x2F;apps。</p>
+<p>图像文件必须是以下类型之一：<strong>PNG、XPM 或 SVG</strong>，并且<strong>扩展名必须是“.png”、“.xpm”或“.svg”（小写）</strong>。<strong>对 SVG 文件的支持是可选的</strong>。不支持 SVG 的实现应该忽略任何“.svg”文件。除此之外，可能还有一个附加文件，每个文件都有额外的图标数据。它应该与图像文件具有相同的基本名称，扩展名为“.icon”。例如，如果图标文件名为“mime_source_c.png”，相应的文件将被命名为“mime_source_c.icon”。</p>
+<h1 id="文件格式"><a href="#文件格式" class="headerlink" title="文件格式"></a>文件格式</h1><p>图标主题描述文件和图标数据文件都是 ini 样式的文本文件，如桌面文件规范中所述。他们没有任何编码字段。相反，它们必须始终以 UTF-8 编码存储。</p>
+<p><em>index.theme 文件必须以名为Icon Theme 的</em> 部分开头，其内容根据下表 1 确定。所有列表均以逗号分隔。</p>
+<h2 id="标准-Keys"><a href="#标准-Keys" class="headerlink" title="标准 Keys"></a>标准 Keys</h2><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>描述</th>
+<th>值类型</th>
+<th>是否必需</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>图标主题的简称，例如在主题选择列表中显示</td>
+<td>本地字符串</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Comment</td>
+<td>描述主题的较长字符串</td>
+<td>本地字符串</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Inherits</td>
+<td>此主题继承自的主题的名称。如果在当前主题中找不到图标名称，则会在继承的主题中搜索（并在所有继承的主题中递归）。如果没有指定主题，则需要将“hicolor”主题添加到继承树中。<br>实现者(系统发行商或桌面环境维护团队)可以选择在最后指定的主题和 hicolor 主题之间添加其他默认主题。</td>
+<td>字符串</td>
+<td>NO</td>
+</tr>
+<tr>
+<td>Directories</td>
+<td>该主题的子目录列表。对于每个子目录，index.theme 文件中必须有一个部分描述该目录</td>
+<td>字符串</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>ScaledDirectories</td>
+<td>除了目录中的子目录之外，该主题的其他子目录列表。这些目录只能由支持缩放目录的实现读取，并被添加以保持与不支持这些的旧实现的兼容性。</td>
+<td>字符串</td>
+<td>NO</td>
+</tr>
+<tr>
+<td>Hidden</td>
+<td>是否在主题选择用户界面中隐藏主题。这用于用户不应该看到的诸如后备主题之类的东西。</td>
+<td>布尔值</td>
+<td>NO</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>应用作此主题外观示例的图标名称。</td>
+<td>字符串</td>
+<td>NO</td>
+</tr>
+</tbody></table>
+<h2 id="目录-Keys"><a href="#目录-Keys" class="headerlink" title="目录  Keys"></a>目录  Keys</h2><p>指定的每个目录都有一个与该目录同名的相应部分。</p>
+<table>
+<thead>
+<tr>
+<th>钥匙</th>
+<th>描述</th>
+<th>值类型</th>
+<th>是否必需</th>
+<th>类型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Size</td>
+<td>此目录中图标的标称（未缩放）大小。</td>
+<td>整数</td>
+<td>是的</td>
+<td></td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>此目录中图标的目标比例。如果不存在则默认为值 1。为了向后兼容，任何比例不是 1 的目录都应该列在 ScaledDirectories 列表中，而不是目录中。</td>
+<td>整数</td>
+<td>不</td>
+<td></td>
+</tr>
+<tr>
+<td>Context</td>
+<td>通常使用图标的上下文。这在<a href="https://specifications.freedesktop.org/icon-theme-spec/icon-theme-spec-latest.html#context" target="_blank" rel="noopener noreferrer">名为“上下文”的部分</a>中有详细讨论。</td>
+<td>细绳</td>
+<td>不</td>
+<td></td>
+</tr>
+<tr>
+<td>Type</td>
+<td>此目录中图标的图标大小类型。有效类型为 Fixed、Scalable 和 Threshold。类型决定使用该部分中的其他键。如果未指定，则默认为阈值。</td>
+<td>细绳</td>
+<td>不</td>
+<td></td>
+</tr>
+<tr>
+<td>MaxSize</td>
+<td>指定此目录中的图标可以缩放到的最大（未缩放）大小。如果不存在，则默认为 Size 的值。</td>
+<td>整数</td>
+<td>不</td>
+<td>可扩展</td>
+</tr>
+<tr>
+<td>MinSize</td>
+<td>指定此目录中的图标可以缩放到的最小（未缩放）大小。如果不存在，则默认为 Size 的值。</td>
+<td>整数</td>
+<td>不</td>
+<td>可扩展</td>
+</tr>
+<tr>
+<td>Threshold</td>
+<td>如果大小最多与所需（未缩放）大小相差这么多，则可以使用此目录中的图标。如果不存在则默认为 2。</td>
+<td>整数</td>
+<td>不</td>
+<td>临界点</td>
+</tr>
+</tbody></table>
+<p>除了这些组之外，您还可以向 index.theme 文件添加额外的组以扩展它。这些扩展名必须以“X-”开头，可用于将桌面特定信息添加到主题文件中。示例组名称是“X-KDE Icon Theme”或“X-Gnome Icon Theme”。</p>
+<h2 id="图标-Keys"><a href="#图标-Keys" class="headerlink" title="图标 Keys"></a>图标 Keys</h2><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>描述</th>
+<th>值类型</th>
+<th>是否必需</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DisplayName</td>
+<td>一个翻译后的 UTF8 字符串，当图标在用户界面中列出时，可以用来代替图标名称。</td>
+<td>本地字符串</td>
+<td>NO</td>
+</tr>
+<tr>
+<td>EmbeddedTextRectangle</td>
+<td>如果存在，它指定显示图标的程序可以嵌入文本的矩形的四个角。这通常由想要在图标中显示文本文件内容预览的文件管理器使用。角由四个值的列表指定：x0、y0、x1、y1。这些值是从图标左上角开始的像素坐标，SVG 文件除外，它们在 1000x1000 坐标空间中指定，该空间缩放到图标的最终渲染大小。</td>
+<td>整数</td>
+<td>NO</td>
+</tr>
+<tr>
+<td>AttachPoints</td>
+<td>以“|”分隔的点列表 可用作标志&#x2F;覆盖物的锚点。这些点是从图标左上角开始的像素坐标，SVG 文件除外，它们在 1000x1000 坐标空间中指定，该空间缩放到图标的最终渲染大小。</td>
+<td>坐标点</td>
+<td>NO</td>
+</tr>
+</tbody></table>
+<p>允许对 filename.icon 文件进行扩展，但键必须以“X-”开头，以避免与此格式的未来标准化扩展冲突。</p>
+<h1 id="Context"><a href="#Context" class="headerlink" title="Context"></a>Context</h1><p>允许<code>Context</code>设计者在概念层面对图标进行分组。它不充当文件系统中的名称空间，因此图标可以具有相同的名称，但允许实现根据它进行分类和排序，例如。</p>
+<p>这些是可用的上下文：</p>
+<ul>
+<li><strong>Actions.</strong> 表示用户启动的操作的图标，例如另存为。</li>
+<li><strong>Devices.</strong> 代表现实世界设备的图标，例如打印机和鼠标。它不适用于字符或块设备等文件系统节点。</li>
+<li><strong>FileSystems.</strong> 作为文件系统的一部分表示的对象的图标。例如，本地网络、“主页”和“桌面”文件夹。</li>
+<li><strong>MimeTypes.</strong> 表示 MIME 类型的图标。</li>
+</ul>
+<p><img loading="lazy" decoding="async" src="/2023/058916a55/image-20230504171140092.png" alt="image-20230504171140092"></p>
+<h1 id="图标查找"><a href="#图标查找" class="headerlink" title="图标查找"></a>图标查找</h1><p>图标查找机制有两个全局设置，基本目录列表和当前主题的内部名称。鉴于这些，我们需要指定如何从图标名称、正常尺寸和比例中查找图标文件。</p>
+<p>查找首先在当前主题中完成，然后在当前主题的每个父主题中递归，最后在名为“hicolor”的默认主题中进行（实现可能会在“hicolor”之前添加更多默认主题，但“hicolor”必须是最后一个). 一旦有任何大小的图标与主题匹配，搜索就会停止。即使在继承的主题中可能有尺寸更接近正确图标的图标，我们也不想使用它。当您更改图标大小时（例如放大），这样做可能会导致图标发生不一致的变化。</p>
+<p>主题内的查找分三个阶段完成。首先扫描所有目录以寻找完全匹配的目录，例如图标文件的允许大小与查找的内容相匹配的目录。然后扫描所有目录以查找与名称匹配的图标。如果失败，我们最终会退回到无主题图标。如果我们根本找不到任何图标，则由应用程序选择一个好的后备图标，因为正确的选择取决于上下文。</p>
+<p>在主题中查找图标的确切算法（伪代码）（如果实现者支持 SVG）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">FindIcon(icon, size, scale) &#123;</span><br><span class="line">  filename = FindIconHelper(icon, size, scale, user selected theme);</span><br><span class="line">  if filename != none</span><br><span class="line">    return filename</span><br><span class="line"></span><br><span class="line">  filename = FindIconHelper(icon, size, scale, &quot;hicolor&quot;);</span><br><span class="line">  if filename != none</span><br><span class="line">    return filename</span><br><span class="line"></span><br><span class="line">  return LookupFallbackIcon (icon)</span><br><span class="line">&#125;</span><br><span class="line">FindIconHelper(icon, size, scale, theme) &#123;</span><br><span class="line">  filename = LookupIcon (icon, size, scale, theme)</span><br><span class="line">  if filename != none</span><br><span class="line">    return filename</span><br><span class="line"></span><br><span class="line">  if theme has parents</span><br><span class="line">    parents = theme.parents</span><br><span class="line"></span><br><span class="line">  for parent in parents &#123;</span><br><span class="line">    filename = FindIconHelper (icon, size, scale, parent)</span><br><span class="line">    if filename != none</span><br><span class="line">      return filename</span><br><span class="line">  &#125;</span><br><span class="line">  return none</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>使用以下辅助函数：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br></pre></td><td class="code"><pre><span class="line">LookupIcon (iconname, size, scale, theme) &#123;</span><br><span class="line">  for each subdir in $(theme subdir list) &#123;</span><br><span class="line">    for each directory in $(basename list) &#123;</span><br><span class="line">      for extension in (&quot;png&quot;, &quot;svg&quot;, &quot;xpm&quot;) &#123;</span><br><span class="line">        if DirectoryMatchesSize(subdir, size, scale) &#123;</span><br><span class="line">          filename = directory/$(themename)/subdir/iconname.extension</span><br><span class="line">          if exist filename</span><br><span class="line">	    return filename</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  minimal_size = MAXINT</span><br><span class="line">  for each subdir in $(theme subdir list) &#123;</span><br><span class="line">    for each directory in $(basename list) &#123;</span><br><span class="line">      for extension in (&quot;png&quot;, &quot;svg&quot;, &quot;xpm&quot;) &#123;</span><br><span class="line">        filename = directory/$(themename)/subdir/iconname.extension</span><br><span class="line">        if exist filename and DirectorySizeDistance(subdir, size, scale) &lt; minimal_size &#123;</span><br><span class="line">	   closest_filename = filename</span><br><span class="line">	   minimal_size = DirectorySizeDistance(subdir, size, scale)</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  if closest_filename set</span><br><span class="line">     return closest_filename</span><br><span class="line">  return none</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">LookupFallbackIcon (iconname) &#123;</span><br><span class="line">  for each directory in $(basename list) &#123;</span><br><span class="line">    for extension in (&quot;png&quot;, &quot;svg&quot;, &quot;xpm&quot;) &#123;</span><br><span class="line">      if exists directory/iconname.extension</span><br><span class="line">        return directory/iconname.extension</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  return none</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">DirectoryMatchesSize(subdir, iconsize, iconscale) &#123;</span><br><span class="line">  read Type and size data from subdir</span><br><span class="line">  if Scale != iconscale</span><br><span class="line">     return False;</span><br><span class="line">  if Type is Fixed</span><br><span class="line">    return Size == iconsize</span><br><span class="line">  if Type is Scaled</span><br><span class="line">    return MinSize &lt;= iconsize &lt;= MaxSize</span><br><span class="line">  if Type is Threshold</span><br><span class="line">    return Size - Threshold &lt;= iconsize &lt;= Size + Threshold</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">DirectorySizeDistance(subdir, iconsize, iconscale) &#123;</span><br><span class="line">  read Type and size data from subdir</span><br><span class="line">  if Type is Fixed</span><br><span class="line">    return abs(Size*Scale - iconsize*iconscale)</span><br><span class="line">  if Type is Scaled</span><br><span class="line">    if iconsize*iconscale &lt; MinSize*Scale</span><br><span class="line">        return MinSize*Scale - iconsize*iconscale</span><br><span class="line">    if iconsize*iconscale &gt; MaxSize*Scale</span><br><span class="line">        return iconsize*iconscale - MaxSize*Scale</span><br><span class="line">    return 0</span><br><span class="line">  if Type is Threshold</span><br><span class="line">    if iconsize*iconscale &lt; (Size - Threshold)*Scale</span><br><span class="line">        return MinSize*Scale - iconsize*iconscale</span><br><span class="line">    if iconsize*iconsize &gt; (Size + Threshold)*Scale</span><br><span class="line">        return iconsize*iconsize - MaxSize*Scale</span><br><span class="line">    return 0</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>在某些情况下，您并不总是希望退回到继承主题中的图标。例如，有时您会寻找一组图标，在使用继承主题中的图标之前更喜欢其中的任何一个。为了支持此类操作，实现可以包含一个函数，该函数在继承层次结构中查找图标名称列表的第一个.它看起来像这样:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line">FindBestIcon(iconList, size, scale) &#123;</span><br><span class="line">  filename = FindBestIconHelper(iconList, size, scale, user selected theme);</span><br><span class="line">  if filename != none</span><br><span class="line">    return filename</span><br><span class="line"></span><br><span class="line">  filename = FindBestIconHelper(iconList, size, scale, &quot;hicolor&quot;);</span><br><span class="line">  if filename != none</span><br><span class="line">    return filename</span><br><span class="line"></span><br><span class="line">  for icon in iconList &#123;</span><br><span class="line">    filename = LookupFallbackIcon (icon)</span><br><span class="line">    if filename != none</span><br><span class="line">      return filename</span><br><span class="line">  &#125;</span><br><span class="line">  return none;</span><br><span class="line">&#125;</span><br><span class="line">FindBestIconHelper(iconList, size, scale, theme) &#123;</span><br><span class="line">  for icon in iconList &#123;</span><br><span class="line">    filename = LookupIcon (icon, size, theme)</span><br><span class="line">    if filename != none</span><br><span class="line">      return filename</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  if theme has parents</span><br><span class="line">    parents = theme.parents</span><br><span class="line"></span><br><span class="line">  for parent in parents &#123;</span><br><span class="line">    filename = FindBestIconHelper (iconList, size, scale, parent)</span><br><span class="line">    if filename != none</span><br><span class="line">      return filename</span><br><span class="line">  &#125;</span><br><span class="line">  return none</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这可能非常有用，例如在处理 mimetype 图标时，其中多少都会有一些“特定”版本的图标。</p>
+<h1 id="例子"><a href="#例子" class="headerlink" title="例子"></a>例子</h1><p>这是一个示例 index.theme 文件：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[Icon Theme]</span></span><br><span class="line"><span class="attr">Name</span>=Birch</span><br><span class="line">Name<span class="section">[sv]</span>=Björk</span><br><span class="line"><span class="attr">Comment</span>=Icon theme with a wooden look</span><br><span class="line">Comment<span class="section">[sv]</span>=Träinspirerat ikontema</span><br><span class="line"><span class="attr">Inherits</span>=wood,default</span><br><span class="line"><span class="attr">Directories</span>=<span class="number">48</span>x48/apps,<span class="number">48</span>x48@<span class="number">2</span>/apps48x48/mimetypes,<span class="number">32</span>x32/apps,<span class="number">32</span>x32@<span class="number">2</span>/apps,scalable/apps,scalable/mimetypes</span><br><span class="line"></span><br><span class="line"><span class="section">[scalable/apps]</span></span><br><span class="line"><span class="attr">Size</span>=<span class="number">48</span></span><br><span class="line"><span class="attr">Type</span>=Scalable</span><br><span class="line"><span class="attr">MinSize</span>=<span class="number">1</span></span><br><span class="line"><span class="attr">MaxSize</span>=<span class="number">256</span></span><br><span class="line"><span class="attr">Context</span>=Applications</span><br><span class="line"></span><br><span class="line"><span class="section">[scalable/mimetypes]</span></span><br><span class="line"><span class="attr">Size</span>=<span class="number">48</span></span><br><span class="line"><span class="attr">Type</span>=Scalable</span><br><span class="line"><span class="attr">MinSize</span>=<span class="number">1</span></span><br><span class="line"><span class="attr">MaxSize</span>=<span class="number">256</span></span><br><span class="line"><span class="attr">Context</span>=MimeTypes</span><br><span class="line"></span><br><span class="line"><span class="section">[32x32/apps]</span></span><br><span class="line"><span class="attr">Size</span>=<span class="number">32</span></span><br><span class="line"><span class="attr">Type</span>=Fixed</span><br><span class="line"><span class="attr">Context</span>=Applications</span><br><span class="line"></span><br><span class="line"><span class="section">[32x32@2/apps]</span></span><br><span class="line"><span class="attr">Size</span>=<span class="number">32</span></span><br><span class="line"><span class="attr">Scale</span>=<span class="number">2</span></span><br><span class="line"><span class="attr">Type</span>=Fixed</span><br><span class="line"><span class="attr">Context</span>=Applications</span><br><span class="line"></span><br><span class="line"><span class="section">[48x48/apps]</span></span><br><span class="line"><span class="attr">Size</span>=<span class="number">48</span></span><br><span class="line"><span class="attr">Type</span>=Fixed</span><br><span class="line"><span class="attr">Context</span>=Applications</span><br><span class="line"></span><br><span class="line"><span class="section">[48x48@2/apps]</span></span><br><span class="line"><span class="attr">Size</span>=<span class="number">48</span></span><br><span class="line"><span class="attr">Scale</span>=<span class="number">2</span></span><br><span class="line"><span class="attr">Type</span>=Fixed</span><br><span class="line"><span class="attr">Context</span>=Applications</span><br><span class="line"></span><br><span class="line"><span class="section">[48x48/mimetypes]</span></span><br><span class="line"><span class="attr">Size</span>=<span class="number">48</span></span><br><span class="line"><span class="attr">Type</span>=Fixed</span><br><span class="line"><span class="attr">Context</span>=MimeTypes</span><br></pre></td></tr></table></figure>
+
+<p>&#x2F;usr&#x2F;share&#x2F;icons 目录中相应的目录树可能如下所示：</p>
+<blockquote>
+<p>birch&#x2F;index.theme<br>birch&#x2F;scalable&#x2F;apps&#x2F;mozilla.svg<br>birch&#x2F;scalable&#x2F;mimetypes&#x2F;mime_text_plain.svg<br>birch&#x2F;scalable&#x2F;mimetypes&#x2F;mime_text_plain.icon<br>birch&#x2F;48x48&#x2F;apps&#x2F;mozilla.png<br>birch&#x2F;48x48@2&#x2F;apps&#x2F;mozilla.png<br>birch&#x2F;32x32&#x2F;apps&#x2F;mozilla.png<br>birch&#x2F;32x32@2&#x2F;apps&#x2F;mozilla.png<br>birch&#x2F;48x48&#x2F;mimetypes&#x2F;mime_text_plain.png<br>birch&#x2F;48x48&#x2F;mimetypes&#x2F;mime_text_plain.icon</p>
+</blockquote>
+<p>其中 birch&#x2F;scalable&#x2F;mimetypes&#x2F;mime_text_plain.icon 包含：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[Icon Data]</span></span><br><span class="line"><span class="attr">DisplayName</span>=Mime text/plain</span><br><span class="line"><span class="attr">EmbeddedTextRectangle</span>=<span class="number">100</span>,<span class="number">100</span>,<span class="number">900</span>,<span class="number">900</span></span><br><span class="line"><span class="attr">AttachPoints</span>=<span class="number">200</span>,<span class="number">200</span>|<span class="number">800</span>,<span class="number">200</span>|<span class="number">500</span>,<span class="number">500</span>|<span class="number">200</span>,<span class="number">800</span>|<span class="number">800</span>,<span class="number">800</span></span><br></pre></td></tr></table></figure>
+
+<p>birch&#x2F;48x48&#x2F;mimetypes&#x2F;mime_text_plain.icon 包含：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[Icon Data]</span></span><br><span class="line"><span class="attr">DisplayName</span>=Mime text/plain</span><br><span class="line"><span class="attr">EmbeddedTextRectangle</span>=<span class="number">8</span>,<span class="number">8</span>,<span class="number">40</span>,<span class="number">40</span></span><br><span class="line"><span class="attr">AttachPoints</span>=<span class="number">20</span>,<span class="number">20</span>|<span class="number">40</span>,<span class="number">40</span>|<span class="number">50</span>,<span class="number">10</span>|<span class="number">10</span>,<span class="number">50</span></span><br></pre></td></tr></table></figure>
+
+<p>在此示例中，由于目录的顺序，“mozilla”的查找将在 SVG 图标之前获取预渲染的 48x48 和 32x32 图标。（Icon Theme 中的 Directories 字段定义了查找的目录顺序）</p>
+<h1 id="安装应用程序图标"><a href="#安装应用程序图标" class="headerlink" title="安装应用程序图标"></a>安装应用程序图标</h1><p>因此，您是应用程序作者，并且想要安装应用程序图标，以便它们在 KDE 和 Gnome 菜单中工作。至少你应该在 hicolor 主题中安装一个 48x48 的图标。这意味着在 $prefix&#x2F;share&#x2F;icons&#x2F;hicolor&#x2F;48x48&#x2F;apps 中安装一个 PNG 文件。您可以选择安装不同大小的图标。例如，在 $prefix&#x2F;share&#x2F;icons&#x2F;hicolor&#x2F;scalable&#x2F;apps 中安装一个 svg 图标意味着大多数桌面将有一个适用于所有尺寸的图标。您甚至可能希望安装外观与其他知名主题相匹配的图标，以便您的应用程序适合某些特定的桌面环境。</p>
+<p>建议安装在 hicolor 主题中的图标看起来是中性的，因为它是一个后备主题，将与一些外观非常不同的主题结合使用。但是，如果您没有任何中性图标，请安装您所拥有的所有的 hicolor 主题图标，以便所有应用程序在所有主题中至少获得一些图标。</p>
+<h1 id="实现说明"><a href="#实现说明" class="headerlink" title="实现说明"></a>实现说明</h1><p>本文档中描述的算法通过始终在目录中查找文件名（unix 术语中的 stat）来工作。一个好的实现应该只读取一次目录，并使用该信息在内存中进行所有查找(例如qt中QIcon的实现)。</p>
+<p>这种缓存可能使用户无法在不重新启动应用程序的情况下添加图标。为了处理这个问题，任何执行缓存的实现都需要在执行缓存查找时查看顶级图标目录的最后修改时间，除非它在不到 5 秒前已经这样做了(意味着超过5秒再次获取图标时，应该重新刷新一遍内存中的信息，从而防止图标文件的更新无法及时获取到)。这意味着任何图标编辑器或主题安装程序只需要更改其更改主题的顶级目录的最后修改时间，就可以确保最终能使用到新图标。</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/%E6%A0%87%E5%87%86/">#标准</a>
+            
+              <a class="tag" href="/tags/XDG/">#XDG</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2023/0555944369.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">Desktop Entry Specification(桌面入口规范)</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2023/048c94961b.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">XDG Base Directory Specification(XDG 基本目录规范)</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2023/058916a55.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A6%82%E8%BF%B0"><span class="toc-text">概述</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9A%E4%B9%89"><span class="toc-text">定义</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95%E5%B8%83%E5%B1%80"><span class="toc-text">目录布局</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86-Keys"><span class="toc-text">标准 Keys</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95-Keys"><span class="toc-text">目录  Keys</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BE%E6%A0%87-Keys"><span class="toc-text">图标 Keys</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Context"><span class="toc-text">Context</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9B%BE%E6%A0%87%E6%9F%A5%E6%89%BE"><span class="toc-text">图标查找</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BE%8B%E5%AD%90"><span class="toc-text">例子</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F%E5%9B%BE%E6%A0%87"><span class="toc-text">安装应用程序图标</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">实现说明</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

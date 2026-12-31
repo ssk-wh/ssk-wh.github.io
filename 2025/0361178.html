@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>如何定位linux无法启动 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="注：主要以UOS举例，其他发行版步骤类似，只是细节可能有些不同。 引导文件丢失 如果用户的引导文件（如 /boot/grub/grub.cfg 文件）被损坏或删除，系统将无法正常启动。启动系统时可能出现图中的场景： 接下来，我将针对这一场景介绍相应的解决办法： 在 GRUB 的终…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2025/0361178.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="如何定位linux无法启动 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="注：主要以UOS举例，其他发行版步骤类似，只是细节可能有些不同。 引导文件丢失 如果用户的引导文件（如 /boot/grub/grub.cfg 文件）被损坏或删除，系统将无法正常启动。启动系统时可能出现图中的场景： 接下来，我将针对这一场景介绍相应的解决办法： 在 GRUB 的终…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2025/0361178.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:258">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Linux/">Linux</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">如何定位linux无法启动</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2025-03-20T14:22:54.000Z">2025-03-20</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>3844 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>12 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2025-04-17</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/ostree/">#ostree</a>
+        
+          <a class="tag" href="/tags/grub/">#grub</a>
+        
+          <a class="tag" href="/tags/initrd/">#initrd</a>
+        
+          <a class="tag" href="/tags/initramfs/">#initramfs</a>
+        
+          <a class="tag" href="/tags/kernel/">#kernel</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E5%AF%BC%E6%96%87%E4%BB%B6%E4%B8%A2%E5%A4%B1"><span class="toc-text">引导文件丢失</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%90%8E%E5%85%89%E6%A0%87%E4%B8%80%E7%9B%B4%E9%97%AA%E7%83%81"><span class="toc-text">启动后光标一直闪烁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%90%8E%E5%8D%A1%E4%BD%8F"><span class="toc-text">启动后卡住</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%90%8E%E7%B3%BB%E7%BB%9F%E8%BF%9B%E5%85%A5emergency-mode"><span class="toc-text">启动后系统进入emergency mode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E4%B8%8D%E5%88%B0-init%E8%BF%9B%E7%A8%8B"><span class="toc-text">找不到 init进程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E9%98%B6%E6%AE%B5%E8%B0%83%E8%AF%95"><span class="toc-text">分阶段调试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90-initrd%E5%86%85%E5%AE%B9"><span class="toc-text">分析 initrd内容</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%A1%E6%AD%BB%E6%97%A0%E8%BE%93%E5%87%BA-%E6%97%A0%E6%97%A5%E5%BF%97-%E9%94%AE%E9%BC%A0%E6%97%A0%E5%8F%8D%E5%BA%94"><span class="toc-text">卡死无输出,无日志,键鼠无反应</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E9%98%B6%E6%AE%B5"><span class="toc-text">启动阶段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E5%9C%A8%E6%9C%80%E5%90%8E"><span class="toc-text">写在最后</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><blockquote>
+<p>注：主要以UOS举例，其他发行版步骤类似，只是细节可能有些不同。</p>
+</blockquote>
+<h2 id="引导文件丢失"><a href="#引导文件丢失" class="headerlink" title="引导文件丢失"></a>引导文件丢失</h2><p>如果用户的引导文件（如<code>/boot/grub/grub.cfg</code>文件）被损坏或删除，系统将无法正常启动。启动系统时可能出现图中的场景：</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/0.1.png"></p>
+<p>接下来，我将针对这一场景介绍相应的解决办法：</p>
+<p>在 GRUB 的终端交互界面中，使用 <code>ls</code> 命令查看当前块设备信息，并找到用户存放 boot 数据的分区位置（由于内核和 initrd 均位于 boot 目录下，后续步骤中需要用到该分区信息）。例如，若 boot 数据位于 <code>(hd0,gpt3)</code>，则通过输入 <code>set root=(hd0,gpt3)</code> 命令来指定该设备。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/0.2.png"></p>
+<p>接下来，你需要获取一份与当前系统版本相同的<code>grub.cfg</code>配置文件，并参考其内容，依次执行其中的GRUB命令。通常情况下，这些命令主要包括加载内核和<code>initrd</code>。以下是其他机器的<code>/boot/grub/grub.cfg</code>文件内容，供你参考。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/0.4.png"></p>
+<p>重点关注<code>linux</code>和<code>initrd</code>这两行内容。<code>linux</code>命令用于指定引导的内核及其参数，不同机器的内核参数会有所不同。其中，<code>root</code>和<code>ostree</code>参数尤为重要（这里针对的是UOS磐石镜像，其他发行版一般只需指定<code>root</code>参数即可）。</p>
+<p>在UOS磐石镜像中，<code>ostree</code>参数指向系统部署的一个特定目录，通常位于<code>/persistent/ostree/data/[commit]/checkout</code>。你可以先通过<code>ls</code>命令查看当前系统中实际的目录路径（幸好可以补全，否则手动输入<code>ostree</code>参数可能会让人感到头疼……-_ -）。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/0.3.png"></p>
+<p>接下来，根据示例<code>grub.cfg</code>的内容，使用<code>linux</code>命令指定<code>root=/dev/sda3</code>和<code>ostree=...</code>，注意在<code>ostree</code>参数中需去掉实际目录前的<code>/persistent</code>路径前缀。然后，通过<code>initrd</code>命令加载实际的<code>initrd</code>文件。完成后，使用<code>boot</code>命令开始加载当前设置的引导信息。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/0.5.png"></p>
+<p>如果输入无误，此时即可进入系统。但当前系统的<code>/boot/grub/grub.cfg</code>仍处于损坏状态。进入系统后，你可以通过运行<code>grub-mkconfig -o /boot/grub/grub.cfg</code>或<code>update-grub</code>命令来重建引导信息。之后，系统再次启动时，便无需再手动执行上述命令了。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/0.6.png"></p>
+<p>至此，引导修复结束。</p>
+<h2 id="启动后光标一直闪烁"><a href="#启动后光标一直闪烁" class="headerlink" title="启动后光标一直闪烁"></a>启动后光标一直闪烁</h2><p>在grub引导项点击确认后,之后系统一直处于光标闪动的状态.</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/1.png"></p>
+<p>这种情况，根据经验推测，可能是 <code>/boot</code> 目录下的 <code>initrd</code> 文件未被正确找到或加载。首先应检查 GRUB 引导参数中 <code>initrd</code> 相关配置是否存在错误。在 GRUB 菜单中，按 <code>e</code> 键进入引导参数编辑页面，仔细查看以 <code>initrd</code> 开头的那一行内容，确认其路径和文件名是否准确无误。<code>initrd</code> 是一个临时的根文件系统，内核在启动后会将其挂载，它在内核启动的早期阶段提供必要的驱动程序和工具，以便内核能够顺利访问实际的根文件系统。</p>
+<p>针对此类问abbrlink题，可以在 GRUB 参数编辑页面中，在以 <code>linux</code> 开头的那一行末尾添加 <code>&quot;debug&quot;</code> 参数。若内核因找不到 <code>initrd</code> 而触发 panic，其报错内容大致如下：&#96;</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/2.png"></p>
+<p>上图可以明显看到rootfs 无法挂载,这种情况,只需分析为何找不到 initrd 的原因即可.</p>
+<h2 id="启动后卡住"><a href="#启动后卡住" class="headerlink" title="启动后卡住"></a>启动后卡住</h2><p>有时候系统启动后会卡在某个服务上，屏幕上只显示系统 logo 闪烁，而看不到相关日志。这种情况下，可以删除 GRUB 参数中的 <code>quiet splash</code>，以便查看详细的启动日志.</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/3.png"></p>
+<p>如果希望进一步查看内核日志，可以将 <code>loglevel</code> 参数的值设置为最高级别（7，0 是最低级别）。在 GRUB 菜单中，按 <code>e</code> 键进入引导参数编辑页面，然后在 <code>linux</code> 开头的行中添加 <code>loglevel=7</code> 参数，最后按 <code>F10</code> 键加载引导信息，即可看到更详细的日志信息。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.png"></p>
+<h2 id="启动后系统进入emergency-mode"><a href="#启动后系统进入emergency-mode" class="headerlink" title="启动后系统进入emergency mode"></a>启动后系统进入emergency mode</h2><p>系统启动后进入了紧急模式怎么办</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.1.png"></p>
+<p>按下 Ctrl + Alt + Del 组合键重启系统。在 <code>GRUB</code> 引导菜单页面中，选择当前的引导项，然后按下 <code>e</code> 键进入 <code>GRUB</code> 编辑模式。在以 <code>linux</code> 开头的行的末尾，添加 <code>init=/bin/bash</code> 参数。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.2.png"></p>
+<p>接下来，按下 <code>F10</code> 键以加载引导程序，使系统启动后直接进入 <code>bash</code> 环境，而不是执行默认的 <code>/sbin/init</code> 进程。这样可以为我们后续的调试工作提供便利。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.3.png"></p>
+<p>进入此阶段后，我们需要深入分析导致系统进入紧急模式（Emergency Mode）的原因。实际上，紧急模式是由 <code>systemd</code> 提供的一个特殊服务。</p>
+<p>在 <code>systemd</code> 的启动流程中，如果某些关键服务启动失败，系统会触发 <code>emergency.target</code>，进而执行 <code>emergency.service</code>，最终进入紧急模式。以下是可能导致系统进入紧急模式的服务故障情况：</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.4.png"></p>
+<p>接下来，我们将深入分析系统的运行日志，以查找是否有相关服务的报错信息。通过执行 <code>**journalctl**</code> 命令，可以查询 <code>systemd</code> 服务的运行历史日志。在日志中，我们能够定位到问题发生的具体时间点。从日志信息中可以发现，<code>local-fs.target</code> 的依赖条件未能满足，导致该目标未能成功完成初始化。显然，这会触发系统的紧急模式（Emergency Mode）。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.5.png"></p>
+<p>在进一步分析系统运行日志时，我们注意到日志中显示的红色超时信息，特别是 <code>dev-disk-by***.service</code> 服务的超时问题。通过查询相关资料，我们了解到 <code>dev-disk-by***.service</code> 是由 <code>udev</code> 规则触发并由 <code>systemd</code> 动态生成的服务，主要用于管理设备挂载。</p>
+<p>系统中的设备挂载配置大概分为两部分：一部分在 <code>initrd</code> 中，另一部分在 <code>/etc/fstab</code> 文件中。从日志中可以看到，由于某个块设备的 UUID 挂载失败，导致 <code>local-fs.target</code> 未能完成初始化，进而触发了紧急模式（Emergency Mode）。</p>
+<p>为了进一步排查问题，可以查询系统中所有块设备的 UUID。以下是常用的命令：</p>
+<ol>
+<li><code>lsblk -f</code>：列出所有块设备及其文件系统信息，包括 UUID。</li>
+<li><code>blkid</code>：直接显示所有块设备的 UUID，包括文件系统类型和分区信息。</li>
+</ol>
+<p>执行以下命令来查询所有块设备的 UUID：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">blkid <span class="attr">-f</span></span><br></pre></td></tr></table></figure>
+
+<p>该命令将列出系统中所有块设备的 UUID，帮助我们确定挂载失败的具体设备</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.6.png"></p>
+<p>在排查过程中，我们发现 <code>/dev/vda1</code> 的 UUID 与报错信息中显示的 UUID 仅相差一位。这引起了我们的怀疑，于是进一步检查 <code>/etc/fstab</code> 文件。果不其然，问题出在这里——<code>/etc/fstab</code> 中的 UUID 写错了。</p>
+<p>实际上，这是为了展示分析步骤而手动修改的（故意引入了一个错误）。将 <code>/etc/fstab</code> 中多余的字符“a”删除后，重新启动系统，一切便恢复正常了。</p>
+<p>(注：实际是我手动改的，为了展示 &#x2F;etc&#x2F;fstab 内容错误导致系统无法正常启动时的分析步骤)</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/4.7.png"></p>
+<p>删除 UUID 最前面的多余字符“a”，保存文件后重启系统，随后系统便能够正常启动了。</p>
+<h2 id="找不到-init进程"><a href="#找不到-init进程" class="headerlink" title="找不到 init进程"></a>找不到 init进程</h2><p>如果开机后能看到 GRUB 引导项，但系统无法正常启动，通常问题不大。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/5.png"></p>
+<p>选中对应的引导项，按 <code>e</code> 键进入引导参数编辑页面。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/6.png"></p>
+<p>如果系统在确认引导项后卡死，或者进入 <code>initramfs</code> 的 shell 页面，需要具体分析问题。例如，当系统实际的 <code>/</code> 无法找到时，通常会在 <code>initramfs</code> 阶段进入 <code>busybox</code> 内置的 shell 环境。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/7.png"></p>
+<p>在这种情况下，可以查看内核参数，确认是否存在参数错误。例如，在 GRUB 编辑页面中，<code>ostree=</code> 参数的值被我故意在最后添加一个字母,从而让系统启动出错,方面展开接下来的排错过程。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/8.png"></p>
+<p>此时，需要确认对应的目录是否存在。注意，<code>ostree</code> 参数的值通常需要以 <code>/root/persistent</code> 为前缀，之所以如此,当然是因为我提前看过initrd中对 ostree 参数的处理啦。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/9.png"></p>
+<p>该问题源于系统启动过程中检查的<code>checkouta</code>目录不存在，而实际正确的目录名称应为<code>checkout</code>，这导致系统启动失败。<br>在排查类似问题时，建议在内核参数中添加<code>debug</code>选项，以获取 initramfs 初始化阶段的详细调试信息。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/10.png"></p>
+<p>之后按下 <code>F10</code>,加载引导信息,当前这里的<code>checkout</code>我仍然修改为<code>checkouta</code>,方便我们复现问题并分析,不出意外,我们又来到了熟悉的页面</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/11.png"></p>
+<p>在 initramfs 的 shell 中，可以通过查看 <code>/run/initramfs/initramfs.debug</code> 文件来分析日志。日志文件中包含了详细的启动过程信息，通过查看日志可以找到报错的地方。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/12.png"></p>
+<p>这里都是熟悉的 bash 脚本,相信阅读对大家来说不会产生障碍,接下来就是找到报错的地方</p>
+<p>(initramfs 中存在许多天然断点，这些断点可以通过在 GRUB 参数中添加 <code>break=[break_point]</code> 来触发。<code>break_point</code> 的取值包括以下几种：</p>
+<ul>
+<li>top：initramfs 启动过程的最开始阶段。</li>
+<li>modules：加载必要的内核模块阶段。</li>
+<li>premount：挂载根文件系统之前的准备阶段。</li>
+<li>mount：挂载根文件系统的阶段。</li>
+<li>mountroot：挂载根文件系统的具体实现阶段。</li>
+<li>bottom：initramfs 启动过程的最后阶段。</li>
+</ul>
+<p>通过在特定阶段暂停启动过程，可以方便地检查和干预启动过程)。</p>
+<p>我一般习惯先开最后,再看开头,翻到最后面,可以明显看到是 initramfs 阶段找不到对应的<code>init</code>进程(其实就是找不到系统的<code>/</code>),所以就单独启动了一个<code>sh</code>终端,方便使用者自行分析。</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/13.png"></p>
+<p>系统无法启动的原因已经找到,接下来就是查看为何找不到<code>init</code>进程,这需要我们找到最初开始报错的地方,查找起来实际还是很轻松的,如下图,果然是这里异常了,知道了问题我们在下次启动时,手动调整对应的<code>grub</code>参数即可解决.</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/14.png"></p>
+<h2 id="分阶段调试"><a href="#分阶段调试" class="headerlink" title="分阶段调试"></a>分阶段调试</h2><p>前面说了,initramfs 中存在很多<code>maybe_break</code>的天然断点,按照先后执行顺序如下所示:</p>
+<ul>
+<li><ol>
+<li>top</li>
+</ol>
+</li>
+</ul>
+<p>作用：这是 initramfs 启动过程的最开始阶段。</p>
+<p>调试用途：如果在启动参数中设置 <code>break=top</code>，系统会在 initramfs 的初始化脚本开始执行时暂停，方便用户检查早期启动环境。</p>
+<ul>
+<li><ol start="2">
+<li>modules</li>
+</ol>
+</li>
+</ul>
+<p>作用：在这个阶段，系统会加载必要的内核模块。这些模块通常是根据 <code>/conf/modules</code> 文件的配置加载的，尽管在现代系统中，<code>/conf/modules</code> 文件可能不存在，因为很多模块已经通过 udev 动态加载。</p>
+<p>调试用途：如果设置 <code>break=modules</code>，系统会在加载模块之前暂停，用户可以检查模块加载情况或干预模块加载过程。</p>
+<ul>
+<li><ol start="3">
+<li>premount</li>
+</ol>
+</li>
+</ul>
+<p>作用：这个阶段是为了挂载根文件系统做准备。它会运行 <code>/scripts/init-premount</code> 目录下的脚本，这些脚本通常用于初始化设备和文件系统，例如启动 udev 守护进程、处理 USB 或 FireWire 设备等。</p>
+<p>调试用途：如果设置 <code>break=premount</code>，系统会在挂载根文件系统之前暂停，用户可以检查设备初始化情况。</p>
+<ul>
+<li><ol start="4">
+<li>mount</li>
+</ol>
+</li>
+</ul>
+<p>作用：这个阶段的主要任务是挂载根文件系统。它会执行 <code>/scripts/local</code> 中的 <code>mountroot</code> 函数，检测根文件系统的类型并将其挂载到 <code>$&#123;rootmnt&#125;</code>。</p>
+<p>调试用途：如果设置 <code>break=mount</code>，系统会在挂载根文件系统之前暂停，用户可以检查挂载参数或干预挂载过程。</p>
+<ul>
+<li><ol start="5">
+<li>mountroot</li>
+</ol>
+</li>
+</ul>
+<p>作用：这个阶段是挂载根文件系统的具体实现阶段。它会根据启动参数（如 <code>root=</code>）解析根文件系统的设备路径，并尝试将其挂载到指定的挂载点。</p>
+<p>调试用途：如果设置 <code>break=mountroot</code>，系统会在挂载根文件系统的过程中暂停，用户可以检查挂载失败的原因。</p>
+<ul>
+<li><ol start="6">
+<li>bottom</li>
+</ol>
+</li>
+</ul>
+<p>作用：这是 initramfs 启动过程的最后阶段。在这个阶段，系统会执行 <code>/scripts/init-bottom</code> 目录下的脚本，这些脚本通常用于清理和完成启动过程中的最后一步操作。</p>
+<p>调试用途：如果设置 <code>break=bottom</code>，系统会在启动过程的最后阶段暂停，用户可以检查启动过程中的最后一步操作。</p>
+<p>通过在 <code>grub</code> 中添加<code>break=[break_point]</code>可以让启动过程分别停止在不同的阶段并启动一个 <code>sh</code>环境,更方便我们确认是哪个环节出现了问题。</p>
+<p>在这个<code>sh</code>环境中，当我们检查完系统信息后，可以执行 <code>exit</code>命令，此时系统会继续启动。</p>
+<h2 id="分析-initrd内容"><a href="#分析-initrd内容" class="headerlink" title="分析 initrd内容"></a>分析 initrd内容</h2><p>当我们安装内核获驱动时,我们一般会执行 <code>update-initramfs</code> 命令,生成新的 <code>initrd</code>,偶尔也会出现生成的<code>initrd</code>内容异常的问题.我们可以对比 update-initramfs 前后的 initrd 内容.</p>
+<p>initrd 存放于 <code>/boot/initrd.img-* </code>,大小一般在200MB以内, 通过<code>lsinitramfs</code>命令查看其内容,通过对比更新前后的 initrd 可以发现绝大部分问题,</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/15.png"></p>
+<p>如果确实是<code>update-initramfs</code>命令执行后 initrd 内容出现了问题,也不要恐慌,update-initramfs 也只是一个普通的 bash 脚本而已,分析其源码实现即可,这也是我们了解系统启动过程的一个绝好机会.</p>
+<p><img loading="lazy" decoding="async" src="/2025/0361178/16.png"></p>
+<h2 id="卡死无输出-无日志-键鼠无反应"><a href="#卡死无输出-无日志-键鼠无反应" class="headerlink" title="卡死无输出,无日志,键鼠无反应"></a>卡死无输出,无日志,键鼠无反应</h2><p>实话说,很少见,一般都出现在未适配的硬件上面,这种情况需要电脑有串口(电脑没有串口怎么办?凉拌),通过串口查询内核输出的日志,串口的使用网络上有很多资料,因为问题不太常见所以在碰到后您可以直接百度搜索如何配置串口参数,并联系专业的内核研发人员陪同定位.</p>
+<h2 id="启动阶段"><a href="#启动阶段" class="headerlink" title="启动阶段"></a>启动阶段</h2><p>在 grub 编辑阶段，添加参数 <code>init=/bin/bash</code>，此时处于刚挂载根文件系统，系统中的其他进程都没还启动。<br>添加参数 <code>systemd.debug-shell=1</code>，在启动后，systemd 会占用 tty9，可以按 Ctrl + Alt + F9 进入此终端，此时用户默认具有 root 权限。<br>添加参数 <code>break=bottom </code>,然后在接下来的 sh 环境中,先找到根文件系统，之后设置 <code>/etc/systemd/system/default.target</code> 指向的不同 target,可以让后续 systemd 在启动时运行到不同的级别。<br>或者添加参数  <code>systemd.unit=multi-user.target</code>，效果和上面的操作等同，您也可以设置为其他的 target。</p>
+<h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>想到哪里就记到哪里了,后续再随时补充…</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/ostree/">#ostree</a>
+            
+              <a class="tag" href="/tags/grub/">#grub</a>
+            
+              <a class="tag" href="/tags/initrd/">#initrd</a>
+            
+              <a class="tag" href="/tags/initramfs/">#initramfs</a>
+            
+              <a class="tag" href="/tags/kernel/">#kernel</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2025/0772985.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">FFmpeg开发指南：从核心概念到实战录制</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2025/0361177.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">Linux 无障碍支持与自动化测试实战：AT-SPI + D-Bus 的实践指南</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2025/0361178.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E5%AF%BC%E6%96%87%E4%BB%B6%E4%B8%A2%E5%A4%B1"><span class="toc-text">引导文件丢失</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%90%8E%E5%85%89%E6%A0%87%E4%B8%80%E7%9B%B4%E9%97%AA%E7%83%81"><span class="toc-text">启动后光标一直闪烁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%90%8E%E5%8D%A1%E4%BD%8F"><span class="toc-text">启动后卡住</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E5%90%8E%E7%B3%BB%E7%BB%9F%E8%BF%9B%E5%85%A5emergency-mode"><span class="toc-text">启动后系统进入emergency mode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E4%B8%8D%E5%88%B0-init%E8%BF%9B%E7%A8%8B"><span class="toc-text">找不到 init进程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E9%98%B6%E6%AE%B5%E8%B0%83%E8%AF%95"><span class="toc-text">分阶段调试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90-initrd%E5%86%85%E5%AE%B9"><span class="toc-text">分析 initrd内容</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%A1%E6%AD%BB%E6%97%A0%E8%BE%93%E5%87%BA-%E6%97%A0%E6%97%A5%E5%BF%97-%E9%94%AE%E9%BC%A0%E6%97%A0%E5%8F%8D%E5%BA%94"><span class="toc-text">卡死无输出,无日志,键鼠无反应</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E9%98%B6%E6%AE%B5"><span class="toc-text">启动阶段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E5%9C%A8%E6%9C%80%E5%90%8E"><span class="toc-text">写在最后</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

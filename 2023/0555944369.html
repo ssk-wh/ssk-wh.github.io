@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>Desktop Entry Specification(桌面入口规范) · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="原文链接： https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html 注：部分内容并未翻译，实则是感觉没（不）必（想）要（写），感兴趣的童鞋可以访问原文链接。 名词介…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2023/0555944369.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Desktop Entry Specification(桌面入口规范) · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="原文链接： https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html 注：部分内容并未翻译，实则是感觉没（不）必（想）要（写），感兴趣的童鞋可以访问原文链接。 名词介…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2023/0555944369.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:172">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Freedesktop/">Freedesktop</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">Desktop Entry Specification(桌面入口规范)</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2023-05-18T10:16:43.000Z">2023-05-18</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>5290 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>16 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2023-07-19</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/%E6%A0%87%E5%87%86/">#标准</a>
+        
+          <a class="tag" href="/tags/XDG/">#XDG</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%8D%E8%AF%8D%E4%BB%8B%E7%BB%8D"><span class="toc-text">名词介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%8B%E7%BB%8D"><span class="toc-text">介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E6%A0%BC%E5%BC%8F"><span class="toc-text">基础格式</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B3%A8%E9%87%8A"><span class="toc-text">注释</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Group"><span class="toc-text">Group</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Entries"><span class="toc-text">Entries</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%80%BC%E7%B1%BB%E5%9E%8B"><span class="toc-text">支持的值类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%AC%E8%AE%A4%E7%9A%84%E6%A1%8C%E9%9D%A2%E5%85%A5%E5%8F%A3Key"><span class="toc-text">公认的桌面入口Key</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E7%9A%84-Keys"><span class="toc-text">标准的 Keys</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Exec"><span class="toc-text">Exec</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-D-Bus-%E5%90%AF%E5%8A%A8"><span class="toc-text">通过 D-Bus 启动</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B3%A8%E5%86%8C-MIME-%E7%B1%BB%E5%9E%8B"><span class="toc-text">注册 MIME 类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E7%9A%84%E5%85%B6%E4%BB%96%E5%8A%A8%E4%BD%9C"><span class="toc-text">应用的其他动作</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A8%E4%BD%9C%E6%A0%87%E8%AF%86%E7%AC%A6"><span class="toc-text">动作标识符</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Action-%E7%9A%84-Key"><span class="toc-text">Action 的 Key</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E6%8F%90%E7%A4%BA"><span class="toc-text">实现提示</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%BC%E5%BC%8F%E6%89%A9%E5%B1%95"><span class="toc-text">格式扩展</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Example"><span class="toc-text">Example</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#A-Desktop-Entry-File"><span class="toc-text">A.Desktop Entry File</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#B-%E7%9B%AE%E5%89%8D%E4%BF%9D%E7%95%99%E5%9C%A8-KDE-%E4%B8%AD%E4%BD%BF%E7%94%A8%E7%9A%84%E5%AD%97%E6%AE%B5"><span class="toc-text">B.目前保留在 KDE 中使用的字段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#FSDevice-%E7%89%B9%E5%AE%9A%E7%9A%84-Keys"><span class="toc-text">FSDevice 特定的 Keys</span></a></li></ol></li></ol></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><p>原文链接：<a href="https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html" target="_blank" rel="noopener noreferrer">https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html</a></p>
+<blockquote>
+<p>注：部分内容并未翻译，实则是感觉没（不）必（想）要（写），感兴趣的童鞋可以访问原文链接。</p>
+</blockquote>
+<h1 id="名词介绍"><a href="#名词介绍" class="headerlink" title="名词介绍"></a>名词介绍</h1><p>implementations:实现者，本文中的实现方一般指桌面环境的发行商，此规范的实现者</p>
+<h1 id="介绍"><a href="#介绍" class="headerlink" title="介绍"></a>介绍</h1><p>KDE和GNOME桌面环境都采用了类似的 <em>desktop entries</em> 格式或描述特定程序如何启动的配置文件。为了更好地造福社区，桌面环境各方都应达成统一标准，以便两个桌面环境之间以及任何实现规范的其他环境之间的互操作，都能变得更加简单。(鹰酱教我们的标准化)</p>
+<h1 id="基础格式"><a href="#基础格式" class="headerlink" title="基础格式"></a>基础格式</h1><p><em>Desktop entry</em> 文件应具有 <em>.desktop</em> 扩展名， <em>Directory</em> 类型的文件应具有 <em>.directory</em> 扩展名。根据扩展名确定文件类型使得确定文件类型非常容易和快速。当没有文件扩展名时，桌面系统应该 <em>fallback</em> 到通过 <em><strong>magic detection</strong></em> (指各家桌面环境独特的检测方式) 识别。</p>
+<p>对于应用程序，桌面文件名称的一部分（<em>.desktop</em> 之前）应遵循 <em><strong>reverse DNS</strong></em> （域名反向原则，其实就是把域名反过来写）约定，例如 <em>org.example.FooViewer.desktop</em>。</p>
+<p><em>Desktop entry</em> 文件以 <em>UTF-8</em> 编码。文件被解释为一系列由换行符分隔的行。且内容是<strong>大小写敏感</strong>的。</p>
+<p>为了保持兼容，规范的实现方<strong>不得</strong>从文件中<strong>删除任何字段</strong>，即使实现方不支持这些字段。这些字段必须提供一个维护列表，如果文件被“重写”，它们将被重新包含在内。这确保即使另一个系统访问和更改文件，任何特定于桌面的扩展也将被保留。</p>
+<h1 id="注释"><a href="#注释" class="headerlink" title="注释"></a>注释</h1><p>以 <em>#</em> 开头的行和空行被视为注释，将被忽略，但在 <em>Desktop entry</em> 文件的读写过程中应保留它们。</p>
+<p>注释行不会被规范实现方所解释，可以包含任何字符（ <em>LF</em> 除外）。但是，鼓励使用 <em>UTF-8</em> (但不建议包含非 <em>ASCII</em> 字符)进行注释。</p>
+<h1 id="Group"><a href="#Group" class="headerlink" title="Group"></a>Group</h1><p>名为 <em>groupname</em>  的组标题的格式如下：<br><code>[groupname]</code></p>
+<p>组名可以包含除  [<em>and</em>] 和控制字符之外的所有 <em>ASCII</em> 字符</p>
+<p>多个组可能不具有相同的名称(实际上我认为是一定不会相同，但是规范写的是 <em>may not have the same name</em>, emmm…)</p>
+<p><em>Group Header</em> 之后的所有 <em>{key,value}</em> 键值对都属于该组，直到遇见一个新的 <em>Group Header</em></p>
+<p><em>Desktop entry</em> 文件的基本格式要求有一个名为 <code>[Desktop Entry]</code> 的组头。 文件中可能存在其他组，但这是明确需要支持的最重要的组。 该组还应该用作自动          <em>MIME</em> 类型检测的 <em>“magic key”</em>。 在 <em>Desktop entry</em> 文件中，该组之前不应有任何内容，但可能有一个或多个注释。</p>
+<h1 id="Entries"><a href="#Entries" class="headerlink" title="Entries"></a>Entries</h1><p>文件中的 <em>entry</em> 是 形如 <em>{key,value}</em> 的键值对 ，格式如下：<br><code>Key=Value</code><br>应忽略等号前后的空格, “&#x3D;” 符号是实际的分隔符</p>
+<p> <em>Key</em> 只能使用字符 <em>A-Za-z0-9</em></p>
+<p>由于大小写很重要， <em>Name</em> 和 <em>NAME</em> 作为 <em>Key</em>并不等同</p>
+<p>同一 <em>Group</em> 中的多个 <em>Key</em> 可能具有不同的名称( <em>emmm…</em> , 我觉得应该去掉可能两个字)。不同 <em>Group</em> 中的 <em>Key</em> 可能具有相同的名称</p>
+<h1 id="支持的值类型"><a href="#支持的值类型" class="headerlink" title="支持的值类型"></a>支持的值类型</h1><p>公认的 <em>Value</em> 的类型有：<em>string, localestring, boolean, numeric</em>.</p>
+<blockquote>
+<p><em>string</em>: 字符串类型的值可以包含除控制字符之外的所有 <em>ASCII</em> 字符。<br><em>localestring</em>: localestring 类型的值是用户可显示的，并以 <em>UTF-8</em> 编码。<br><em>boolean</em>: 布尔类型的值必须是字符串 <em>true</em> 或 <em>false</em><br><em>numeric</em>: 数字类型的值必须是 <em>C</em> 语言环境中 <em>scanf</em> 的 *%f *说明符所识别的有效浮点数。</p>
+</blockquote>
+<p><em>string</em> 和 <em>localestring</em> 类型的值支持转义序列 <em>\s、\n、\t、\r</em> 和 <em>\</em>，分别表示 <em>ASCII</em> 空格、换行符、制表符、回车符和反斜杠。</p>
+<p>一些键可以有多个值。 在这种情况下，键的值被指定为复数：例如，<em>string(s)</em>。 多个值应该用分号分隔，键的值可以选择以分号结尾。 尾随的空字符串必须始终以分号结尾。 这些值中的分号需要使用 <em>\</em>; 进行转义。</p>
+<h1 id="公认的桌面入口Key"><a href="#公认的桌面入口Key" class="headerlink" title="公认的桌面入口Key"></a>公认的桌面入口Key</h1><p><em>Key</em> 有可选和必需两种可能。如果一个 <em>Key</em> 是可选的，它可能存在于文件中也可能不存在。然而，如果不是，标准的实现者不应该视为异常情况，它必须提供一些合理的默认值(即可选的 <em>Key</em> 不存在时，由规范实现者提供合理的默认值)。</p>
+<p>有些 <em>Key</em> 只有在另一个特定 <em>Key</em> 也存在并设置为特定值时才在上下文中有意义。如果特定 <em>Key</em> 不存在或未设置为特定值，则不应使用这些 <em>Key</em> 。例如，<em>Terminal</em> 只有在 <em>Type</em> 的值为 <em>Application</em> 时才能使用。</p>
+<p>如果一个必须存在的 <em>Key</em> 仅在另一个 <em>Key</em> 设置为特定值的上下文中有效，则仅当另一个 <em>Key</em> 设置为特定值时它才必须存在。例如，当且仅当 <em>Type</em> 的值为 <em>Link</em> 时，<em>URL</em> 必须存在。</p>
+<p>一些示例的 <em>Key</em> ：<code>Name[C]、Comment[it]</code></p>
+<h2 id="标准的-Keys"><a href="#标准的-Keys" class="headerlink" title="标准的 Keys"></a>标准的 Keys</h2><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Description</th>
+<th>Value Type</th>
+<th>Required?</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type</td>
+<td>本规范定义了 3 种类型的桌面条目：应用程序（类型 1）、链接（类型 2）和目录（类型 3）。为了允许在未来添加新类型，实现应该忽略具有未知类型的桌面条目。</td>
+<td>string</td>
+<td>YES</td>
+<td></td>
+</tr>
+<tr>
+<td>Version</td>
+<td>桌面条目符合的桌面条目规范的版本。确认此版本规范的条目应使用 1.0。请注意，版本字段不一定需要存在。</td>
+<td>string</td>
+<td>NO</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>应用程序的特定名称，例如 “<em>Mozilla</em>” 。</td>
+<td>localestring</td>
+<td>YES</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>GenericName</td>
+<td>应用程序的通用名称，例如 “<em>Web Browser</em>” 。</td>
+<td>localestring</td>
+<td>NO</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>NoDisplay</td>
+<td><em>NoDisplay</em> 表示“此应用程序存在，但不在菜单中显示它”。这可能对例如将此应用程序与 MIME 类型相关联，以便它可以从文件管理器（或其他应用程序）启动，而无需为其提供菜单项（有很多类似的场景，例如 <em>netscape -remote</em> 或 <em>kfmclient openURL</em> 类型的操作）。</td>
+<td>boolean</td>
+<td>NO</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>Comment</td>
+<td>条目的工具提示，例如“查看 <em>Internet</em> 上的站点”。该值不应与 <em>Name</em> 和 <em>GenericName</em> 的值重复。</td>
+<td>localestring</td>
+<td>NO</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>Icon</td>
+<td>在文件管理器、菜单等中显示的图标。如果名称是绝对路径，将使用给定的文件。如果名称不是绝对路径，则将使用图标主题规范中描述的算法来定位图标。</td>
+<td>localestring</td>
+<td>NO</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>Hidden</td>
+<td>隐藏应该被称为删除。 这意味着用户删除了（在他的级别）存在的东西（在上层，例如在系统目录中）。 就该用户而言，它等同于根本不存在的 <em>.desktop</em> 文件。 这也可以用于“卸载”现有文件（例如由于重命名） - 通过让 <em>make install</em> 安装一个 <em>Hidden&#x3D;true</em> 的文件。</td>
+<td>boolean</td>
+<td>NO</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>OnlyShowIn<code>, </code>NotShowIn</td>
+<td>标识应显示&#x2F;不显示给定桌面条目的环境的字符串列表。 这些键中只有一个，即 <em>OnlyShowIn</em> 或 <em>NotShowIn</em>，可能会出现在一个组中（有关可能的值，请参阅<a href="http://www.freedesktop.org/Standards/menu-spec" target="_blank" rel="noopener noreferrer">Desktop Menu Specification</a>）。</td>
+<td>string(s)</td>
+<td>NO</td>
+<td>1-3</td>
+</tr>
+<tr>
+<td>DBusActivatable</td>
+<td>一个布尔值，指定此应用程序是否支持 <em>D-Bus</em> 激活。 如果缺少此键，则默认值为  <em>false</em>。 如果该值为真，则实现应忽略 <em>Exec</em> 键并发送 <em>D-Bus</em> 消息以启动应用程序。 有关其工作原理的更多信息，请参见 <a href="https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html#dbus" target="_blank" rel="noopener noreferrer">D-Bus Activation</a>。 应用程序仍应在其桌面文件中包含 <em>Exec&#x3D;</em> 行，从而与不支持 <em>DBusActivatable</em> 字段的桌面环境兼容。</td>
+<td>boolean</td>
+<td>NO</td>
+<td></td>
+</tr>
+<tr>
+<td>TryExec</td>
+<td>磁盘上用于确定程序是否实际安装的可执行文件的路径。 如果路径不是绝对路径，则在 <em>$PATH</em> 环境变量中查找该文件。 如果该文件不存在或不可执行，则可以忽略该条目（例如，在菜单中隐藏）。</td>
+<td>string</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Exec</td>
+<td>要执行的程序，可能带有参数。 有关此键如何工作的详细信息，请参阅 <a href="https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html#exec-variables" target="_blank" rel="noopener noreferrer"><code>Exec</code> key</a>。 如果 <em>DBusActivatable</em> 未设置为 <em>true</em>，则需要 <em>Exec</em> 的键。 即使 <em>DBusActivatable</em> 为真，也应该指定 <em>Exec</em> ，从而与不支持 <em>DBusActivatable</em> 字段的桌面环境兼容。。</td>
+<td>string</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>如果条目是应用程序类型，则为运行程序的工作目录。</td>
+<td>string</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terminal</td>
+<td>程序是否在终端窗口中运行。</td>
+<td>boolean</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>应用程序操作的标识符。 这可用于告诉应用程序执行不同于默认行为的特定操作。 <a href="https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html#extra-actions" target="_blank" rel="noopener noreferrer">Application actions</a> 部分描述了操作的工作原理。</td>
+<td>string(s)</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>MimeType</td>
+<td>此应用程序支持的 <em>MIME</em> 类型。</td>
+<td>string(s)</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Categories</td>
+<td>条目应显示在菜单中的类别（有关可能的值，请参阅<a href="http://www.freedesktop.org/Standards/menu-spec" target="_blank" rel="noopener noreferrer">Desktop Menu Specification</a>）。</td>
+<td>string(s)</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Keywords</td>
+<td>除了其他元数据之外，还可以使用的字符串列表来描述此条目。这可能很有用，例如方便便于条目搜索功能。这些值不用于显示，不应与 <em>Name</em> 或 <em>GenericName</em> 的值重复。</td>
+<td>localestring(s)</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>StartupNotify</td>
+<td>如果为真，则已知应用程序在使用 <em>DESKTOP_STARTUP_ID</em> 环境变量集启动时将发送“删除”消息。 如果为 <em>false</em>，则已知该应用程序根本无法使用启动通知（不显示任何窗口，即使在使用 <em>StartupWMClass</em> 时也会中断等）。 如果不存在，则合理的处理取决于实现（假设为 <em>false</em>，使用 <em>StartupWMClass</em> 等）。 （有关详细信息，请参阅启动通知协议规范）。</td>
+<td>boolean</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>StartupWMClass</td>
+<td>如果指定，则已知应用程序将至少映射一个具有给定字符串的窗口作为其 <em>WM</em> 类或 <em>WM</em> 名称提示（有关更多详细信息，请参阅<a href="http://www.freedesktop.org/Standards/startup-notification-spec" target="_blank" rel="noopener noreferrer">Startup Notification Protocol Specification</a>）。</td>
+<td>string</td>
+<td>NO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>URL</td>
+<td>如果条目是链接类型，则为要访问的 <em>URL</em>。</td>
+<td>string</td>
+<td>YES</td>
+<td>2</td>
+</tr>
+</tbody></table>
+<h1 id="Exec"><a href="#Exec" class="headerlink" title="Exec"></a>Exec</h1><p><em>Exec Key</em> 的值中必须包含命令行。命令行由一个可执行程序组成，后跟一个或多个参数（可选地）。可执行程序可以用其指定完整路径，也可以只用可执行文件的名称指定。如果未提供完整路径，则在桌面环境使用的 <em>$PATH</em> 环境变量中查找可执行文件。可执行程序的名称或路径不能包含等号 “&#x3D;”。参数由空格分隔。</p>
+<p>参数可以完整引用。如果参数包含保留字符，则必须引用该参数。引用参数的规则也适用于提供的可执行程序名称或路径。</p>
+<p>引用必须通过将参数括在双引号和转义双引号字符、反引号字符 (“`“)、美元符号 (“$”) 和反斜杠字符 (“\“) 之间来完成，方法是在其前面加上一个额外的反斜杠字符。规范实现者必须在扩展字段代码之前和将参数传递给可执行程序之前撤消引用。保留字符有空格（” “）、制表符、换行符、双引号、单引号（<em>‘</em>）、反斜杠（”\“）、大于号（”&gt;”）、小于号（”&lt;” )、波浪号 (“~”)、竖线 (“|”)、和号 (“&amp;”)、分号 (“;”)、美元符号 (“$”)、星号 (“*”)、问号 (“ ？”）、井号（“#”）、括号（“（”）和（”）”）和反引号（“&#96;”）。</p>
+<p>请注意，字符串类型值的一般转义规则规定反斜杠字符也可以转义为 (“\“)，并且此转义规则在引号规则之前应用。因此，要在桌面条目文件的引用参数中明确表示文字反斜杠字符，需要使用四个连续的反斜杠字符（“\\”）。同样，桌面条目文件中引用参数中的文字美元符号明确表示为 (“\$”)。</p>
+<p>定义了许多特殊字段代码，当在命令行中遇到这些代码时，文件管理器或程序启动器将对其进行扩展。字段代码由百分比字符 (“%”) 和后跟字母字符组成。文字百分比字符必须转义为%%. 应从命令行中删除并忽略不推荐使用的字段代码。字段代码仅展开一次，用于替换字段代码的字符串不应检查字段代码本身。</p>
+<p>包含未在本规范中列出的域代码的命令行是无效的，不得处理，特别是实现可能不会引入对本规范中未列出的域代码的支持。扩展（如果有）应通过新密钥引入。</p>
+<p>除非本规范明确指示，否则实现必须注意不要将字段代码扩展为多个参数。这意味着名称字段、文件名和其他可以包含空格的替换必须在扩展后作为单个参数传递给可执行程序。</p>
+<p>尽管 <em>Exec</em> 键被定义为具有字符串类型的值，该值仅限于 <em>ASCII</em> 字符，但字段代码扩展可能会在参数中引入非 <em>ASCII</em> 字符。实现必须注意传递给可执行程序的参数中的所有字符都根据适用的区域设置进行了正确编码。</p>
+<p>公认的字段代码如下所示：</p>
+<table>
+<thead>
+<tr>
+<th><strong>Code</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>%f</td>
+<td>单个文件名，即使选择了多个文件。读取桌面条目的系统应该认识到程序可能不能处理多个文件参数，如果程序不能处理额外的文件参数，它应该可能为每个选定的文件生成并执行程序的多个副本。对于不理解 URL 语法的程序，如果文件不在本地文件系统上（即在 HTTP 或 FTP 位置上），文件将被规范实现方复制到本地文件系统并将<code>%f</code>扩展为指向临时文件。</td>
+</tr>
+<tr>
+<td>%F</td>
+<td>文件列表。用于可以一次打开多个本地文件的应用程序。每个文件都作为单独的参数传递给可执行程序。</td>
+</tr>
+<tr>
+<td>%u</td>
+<td>单个网址。本地文件可以作为 file: URL 或文件路径传递。</td>
+</tr>
+<tr>
+<td>%U</td>
+<td>URL 列表。每个 URL 都作为单独的参数传递给可执行程序。本地文件可以作为 file: URL 或文件路径传递。</td>
+</tr>
+<tr>
+<td>%d</td>
+<td>已弃用。</td>
+</tr>
+<tr>
+<td>%D</td>
+<td>已弃用。</td>
+</tr>
+<tr>
+<td>%n</td>
+<td>已弃用。</td>
+</tr>
+<tr>
+<td>%N</td>
+<td>已弃用。</td>
+</tr>
+<tr>
+<td>%i</td>
+<td><code>Icon</code>桌面条目的键扩展为两个参数，第一个是 键<code>--icon</code>的值，然后是键的值 <code>Icon</code>。<code>Icon</code>如果键为空或缺失， 则不应扩展为任何参数。</td>
+</tr>
+<tr>
+<td>%c</td>
+<td><code>Name</code>桌面条目中 相应键中列出的应用程序的翻译名称。</td>
+</tr>
+<tr>
+<td>%k</td>
+<td>桌面文件的位置作为 URI（例如，如果从 vfolder 系统获取）或本地文件名，如果不知道位置则为空。</td>
+</tr>
+<tr>
+<td>%v</td>
+<td>已弃用。</td>
+</tr>
+<tr>
+<td>%m</td>
+<td>已弃用。</td>
+</tr>
+</tbody></table>
+<p>命令行最多可以包含一个 <em>%f</em>、<em>%u</em>、<em>%F</em> 或 <em>%U</em> 字段代码。如果应用程序不应打开任何文件，则必须从命令行中删除并忽略 <em>%f</em>、<em>%u</em>、<em>%F</em> 和 <em>%U</em> 字段代码。</p>
+<p>字段代码不得在引用参数中使用，引用参数中字段代码扩展的结果是未定义的。 <em>%F</em> 和 <em>%U</em> 字段代码只能用作它们自己的参数。</p>
+<h1 id="通过-D-Bus-启动"><a href="#通过-D-Bus-启动" class="headerlink" title="通过 D-Bus 启动"></a>通过 D-Bus 启动</h1><p>支持由 <em>D-Bus</em> 启动的应用程序必须实现以下接口（以 <em>D-Bus</em> 自省 <em>XML</em> 格式给出）：<br><code>  &lt;interface name=&#39;org.freedesktop.Application&#39;&gt;     &lt;method name=&#39;Activate&#39;&gt;       &lt;arg type=&#39;a&#123;sv&#125;&#39; name=&#39;platform_data&#39; direction=&#39;in&#39;/&gt;     &lt;/method&gt;     &lt;method name=&#39;Open&#39;&gt;       &lt;arg type=&#39;as&#39; name=&#39;uris&#39; direction=&#39;in&#39;/&gt;       &lt;arg type=&#39;a&#123;sv&#125;&#39; name=&#39;platform_data&#39; direction=&#39;in&#39;/&gt;     &lt;/method&gt;     &lt;method name=&#39;ActivateAction&#39;&gt;       &lt;arg type=&#39;s&#39; name=&#39;action_name&#39; direction=&#39;in&#39;/&gt;       &lt;arg type=&#39;av&#39; name=&#39;parameter&#39; direction=&#39;in&#39;/&gt;       &lt;arg type=&#39;a&#123;sv&#125;&#39; name=&#39;platform_data&#39; direction=&#39;in&#39;/&gt;     &lt;/method&gt;   &lt;/interface&gt;</code></p>
+<p>应用程序必须按照介绍部分中的命名建议命名其桌面文件（例如，文件名必须类似于<code>org.example.FooViewer.desktop</code>）。应用程序必须具有可激活的 <em>D-Bus</em> 服务，其众所周知的名称等于桌面文件名删除<code>.desktop</code>部分（对于我们的示例， <code>org.example.FooViewer</code>）。上述接口必须在如下确定的对象路径中实现：以应用程序众所周知的 <em>D-Bus</em> 名称开头，将所有点更改为斜杠并在斜杠前添加前缀。对于我们的示例，这是<code>/org/example/FooViewer</code>.</p>
+<p><code>Activate</code>当应用程序启动时没有要打开的文件时调用 该方法。</p>
+<p><code>Open</code>当使用文件启动应用程序时调用该方法。字符串数组是一个 <em>URI</em> 数组，采用 <em>UTF-8</em> 格式。</p>
+<p><a href="https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html#extra-actions" target="_blank" rel="noopener noreferrer">当桌面操作</a><code>ActivateAction</code>被激活时调用 该方法。参数是动作的名称。 <code>action-name</code></p>
+<p>所有方法都采用一个<code>platform-data</code>参数，该参数的使用方式与环境变量的使用方式类似。目前，规范只定义了一个字段： <code>desktop-startup-id</code>. 这应该是一个字符串，其值与存储在环境变量中的值相同<code>DESKTOP_STARTUP_ID</code>，如<a href="http://www.freedesktop.org/Standards/startup-notification-spec" target="_blank" rel="noopener noreferrer">启动通知协议规范</a>所指定。</p>
+<h1 id="注册-MIME-类型"><a href="#注册-MIME-类型" class="headerlink" title="注册 MIME 类型"></a>注册 MIME 类型</h1><p><em>MimeType Key</em> 用于告知用户应用程序可以处理哪些 <em>MIME</em> 类型.一些应用的 <em>MimeType</em> 内容可能会非常长。应用程序应该能够使用 <em>Exec</em> 键中列出的命令合理地打开这些类型的文件。</p>
+<p>此字段中的 <em>MIME</em> 类型不应有优先级，桌面文件中不应有任何形式的优先级。应用程序的优先级在 <em>.desktop</em> 文件之外处理。</p>
+<h1 id="应用的其他动作"><a href="#应用的其他动作" class="headerlink" title="应用的其他动作"></a>应用的其他动作</h1><p>应用程序类型的桌面条目可以包括一个或多个操作。动作表示调用应用程序的另一种方式。应用程序启动器应该在应用程序的上下文中向用户公开它们（例如，作为子菜单）。这用于构建所谓的 <em>“Quicklists”</em> 或 <em>“Jumplists”</em> 。</p>
+<h2 id="动作标识符"><a href="#动作标识符" class="headerlink" title="动作标识符"></a>动作标识符</h2><p>每个动作都由一个字符串标识，遵循与键名相同的格式（see the section called<a href="https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.1.html#entries" target="_blank" rel="noopener noreferrer"> “Entries”</a>）。每个标识符都与一个必须存在于 <em>.desktop</em> 文件中的操作组相关联。操作组是一个名为 <em>Desktop Action %s</em> 的组，其中 <em>%s</em> 是操作标识符。</p>
+<p>为 <em>Actions</em> 键中未提及的操作标识符设置操作组是无效的。规范实现者必须忽略这样的 <em>Action</em> 组。</p>
+<h2 id="Action-的-Key"><a href="#Action-的-Key" class="headerlink" title="Action 的 Key"></a>Action 的 Key</h2><p>每个操作组都支持以下键。如果 一个 <em>REQUIRED</em> 的键不存在于 <em>Action Group</em> 中，则规范实现者应忽略此操作。</p>
+<p><em>Action</em> 的特定 <em>Key</em></p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Description</th>
+<th>Value Type</th>
+<th>REQUIRED</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>用于显示给用户查看的一个标签。由于该操作始终显示在特定应用程序的上下文中（即，作为启动器的子菜单），因此这只需要在一个应用程序中是明确的即可，不应包含应用程序名称。</td>
+<td>localestring</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Icon</td>
+<td>与 <em>Action</em> 一起显示的图标。如果名称是绝对路径，将使用给定的文件。如果名称不是绝对路径，则将使用图标主题规范中描述的算法来定位图标。实现可能会选择忽略它。</td>
+<td>localestring</td>
+<td>NO</td>
+</tr>
+<tr>
+<td>Exec</td>
+<td>此操作要执行的程序命令，可能带有参数。有关此键如何工作的详细信息，请参阅 <em>Exec</em> 章节。如果 <em>desktop entry group</em> 组中的 <em>DBusActivatable</em> 未设置为 <em>true</em>，则需要 <em>Exec</em> 键。即使 <em>DBusActivatable</em> 为真，也应该指定 <em>Exec</em> 的内容，从而与未对 <em>DBusActivatable</em> 字段进行实现的桌面环境兼容。</td>
+<td>string</td>
+<td>NO</td>
+</tr>
+</tbody></table>
+<h1 id="实现提示"><a href="#实现提示" class="headerlink" title="实现提示"></a>实现提示</h1><p>应用程序操作应得到<strong>规范实现者</strong>的支持。但是，如果不支持它们，实施者可以简单地忽略操作键和相关的 <em>Desktop Action</em> 操作组，并继续使用 <em>Desktop Entry</em> 组：描述和调用应用程序的主要方式是通过名称、图标和执行键来自 <em>Desktop Entry</em> 组。</p>
+<h1 id="格式扩展"><a href="#格式扩展" class="headerlink" title="格式扩展"></a>格式扩展</h1><p>如果要增加新的字段，修改现有标准，需要进行小组讨论。 这是引入更改的首选方法。 如果某一方希望添加一个字段供个人使用，他们应该在键前加上字符串 <em>X-PRODUCT</em> (对应 <em>UOS</em> 操作系统系统，应该是 <em>X-DDE</em> )，例如 <em>X-NewDesktop-Foo</em>，遵循其他 <em>IETF</em> 和 <em>RFC</em> 标准设定的先例。</p>
+<p>或者，字段可以放在它们自己的组中，然后它们可以有任意的键名。如果是这种情况，该组应该遵循上面概述的方案，即 <code>[X-PRODUCT GROUPNAME]</code>或类似的东西。这些步骤将避免不同但相似的环境之间的命名空间冲突。</p>
+<h1 id="Example"><a href="#Example" class="headerlink" title="Example"></a>Example</h1><h2 id="A-Desktop-Entry-File"><a href="#A-Desktop-Entry-File" class="headerlink" title="A.Desktop Entry File"></a>A.Desktop Entry File</h2><figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[Desktop Entry]</span></span><br><span class="line"><span class="attr">Version</span>=<span class="number">1.0</span></span><br><span class="line"><span class="attr">Type</span>=Application</span><br><span class="line"><span class="attr">Name</span>=Foo Viewer</span><br><span class="line"><span class="attr">Comment</span>=The best viewer for Foo objects available!</span><br><span class="line"><span class="attr">TryExec</span>=fooview</span><br><span class="line"><span class="attr">Exec</span>=fooview %F</span><br><span class="line"><span class="attr">Icon</span>=fooview</span><br><span class="line"><span class="attr">MimeType</span>=image/x-foo<span class="comment">;</span></span><br><span class="line"><span class="attr">Actions</span>=Gallery<span class="comment">;Create;</span></span><br><span class="line"></span><br><span class="line"><span class="section">[Desktop Action Gallery]</span></span><br><span class="line"><span class="attr">Exec</span>=fooview --gallery</span><br><span class="line"><span class="attr">Name</span>=Browse Gallery</span><br><span class="line"></span><br><span class="line"><span class="section">[Desktop Action Create]</span></span><br><span class="line"><span class="attr">Exec</span>=fooview --create-new</span><br><span class="line"><span class="attr">Name</span>=Create a new Foo!</span><br><span class="line"><span class="attr">Icon</span>=fooview-new</span><br></pre></td></tr></table></figure>
+
+
+
+<h2 id="B-目前保留在-KDE-中使用的字段"><a href="#B-目前保留在-KDE-中使用的字段" class="headerlink" title="B.目前保留在 KDE 中使用的字段"></a>B.目前保留在 KDE 中使用的字段</h2><p>由于历史原因，<em>KDE</em> 使用了一些 <em>KDE</em> 特定的扩展，这些扩展目前没有 <em>X-KDE-</em> 前缀。</p>
+<ul>
+<li>KDE specific keys: <code>ServiceTypes</code>, <code>DocPath</code>, <code>InitialPreference</code></li>
+<li>KDE specific types: <code>ServiceType</code>, <code>Service</code> and <code>FSDevice</code></li>
+</ul>
+<p><em>KDE</em> 在标准化之前也使用 <em>Keywords</em> 键，使用逗号而不是分号作为分隔符。在标准化时，该字段已经以 <em>X-KDE</em> 前缀为前缀，但 <em>Trinity</em> 分支仍然使用无前缀的变体。</p>
+<p>KDE 将以下附加键用于 <em>FSDevice</em> 类型的 <em>desktop entries</em></p>
+<h3 id="FSDevice-特定的-Keys"><a href="#FSDevice-特定的-Keys" class="headerlink" title="FSDevice 特定的 Keys"></a>FSDevice 特定的 Keys</h3><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Description</th>
+<th>Value Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dev</td>
+<td>要挂载的设备。</td>
+<td>string</td>
+</tr>
+<tr>
+<td>FSType</td>
+<td>尝试挂载的文件系统类型。</td>
+<td>string</td>
+</tr>
+<tr>
+<td>MountPoint</td>
+<td>相关设备的挂载点。</td>
+<td>string</td>
+</tr>
+<tr>
+<td>ReadOnly</td>
+<td>指定设备是否只读。</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td>UnmountIcon</td>
+<td>未安装设备时显示的图标。已安装的设备显示来自 <em>Icon</em> 键的图标。</td>
+<td>localestring</td>
+</tr>
+</tbody></table>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/%E6%A0%87%E5%87%86/">#标准</a>
+            
+              <a class="tag" href="/tags/XDG/">#XDG</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2023/0647e0b1da.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">文件系统层次结构</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2023/058916a55.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">Icon Theme Specification(图标主题规范)</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2023/0555944369.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%8D%E8%AF%8D%E4%BB%8B%E7%BB%8D"><span class="toc-text">名词介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%8B%E7%BB%8D"><span class="toc-text">介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E6%A0%BC%E5%BC%8F"><span class="toc-text">基础格式</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B3%A8%E9%87%8A"><span class="toc-text">注释</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Group"><span class="toc-text">Group</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Entries"><span class="toc-text">Entries</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%80%BC%E7%B1%BB%E5%9E%8B"><span class="toc-text">支持的值类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%AC%E8%AE%A4%E7%9A%84%E6%A1%8C%E9%9D%A2%E5%85%A5%E5%8F%A3Key"><span class="toc-text">公认的桌面入口Key</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E7%9A%84-Keys"><span class="toc-text">标准的 Keys</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Exec"><span class="toc-text">Exec</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-D-Bus-%E5%90%AF%E5%8A%A8"><span class="toc-text">通过 D-Bus 启动</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B3%A8%E5%86%8C-MIME-%E7%B1%BB%E5%9E%8B"><span class="toc-text">注册 MIME 类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E7%9A%84%E5%85%B6%E4%BB%96%E5%8A%A8%E4%BD%9C"><span class="toc-text">应用的其他动作</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A8%E4%BD%9C%E6%A0%87%E8%AF%86%E7%AC%A6"><span class="toc-text">动作标识符</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Action-%E7%9A%84-Key"><span class="toc-text">Action 的 Key</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E6%8F%90%E7%A4%BA"><span class="toc-text">实现提示</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%BC%E5%BC%8F%E6%89%A9%E5%B1%95"><span class="toc-text">格式扩展</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Example"><span class="toc-text">Example</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#A-Desktop-Entry-File"><span class="toc-text">A.Desktop Entry File</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#B-%E7%9B%AE%E5%89%8D%E4%BF%9D%E7%95%99%E5%9C%A8-KDE-%E4%B8%AD%E4%BD%BF%E7%94%A8%E7%9A%84%E5%AD%97%E6%AE%B5"><span class="toc-text">B.目前保留在 KDE 中使用的字段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#FSDevice-%E7%89%B9%E5%AE%9A%E7%9A%84-Keys"><span class="toc-text">FSDevice 特定的 Keys</span></a></li></ol></li></ol></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

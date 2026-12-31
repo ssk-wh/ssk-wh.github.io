@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>Conan 的配置与使用 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="本文面向已经“听说过 Conan”的同学，帮你把“能跑起来”到“能上线”的每一步都踩实。官方文档很香，但太长；这篇博客很干，但够短。 官网指路 Conan 官网： https://conan.io/ 可用包速查： https://conan.io/center 官方完整文档（建议…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2025/08297bee2f.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Conan 的配置与使用 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="本文面向已经“听说过 Conan”的同学，帮你把“能跑起来”到“能上线”的每一步都踩实。官方文档很香，但太长；这篇博客很干，但够短。 官网指路 Conan 官网： https://conan.io/ 可用包速查： https://conan.io/center 官方完整文档（建议…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2025/08297bee2f.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:190">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Conan/">Conan</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">Conan 的配置与使用</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2025-08-01T00:00:00.000Z">2025-08-01</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>544 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>2 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2025-08-05</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/conan/">#conan</a>
+        
+          <a class="tag" href="/tags/cmake/">#cmake</a>
+        
+          <a class="tag" href="/tags/python/">#python</a>
+        
+          <a class="tag" href="/tags/python3/">#python3</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-30-%E7%A7%92%E5%AE%8C%E6%88%90%E7%8E%AF%E5%A2%83%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">1. 30 秒完成环境初始化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%85%88%E6%8A%8A%E9%A1%B9%E7%9B%AE%E6%91%86%E6%88%90%E2%80%9CConan-%E5%96%9C%E6%AC%A2%E7%9A%84%E6%A0%B7%E5%AD%90%E2%80%9D"><span class="toc-text">2. 先把项目摆成“Conan 喜欢的样子”</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E5%8F%AF%E7%94%A8-conanfile-txt"><span class="toc-text">最小可用 conanfile.txt</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E4%B8%80%E6%9D%A1%E5%91%BD%E4%BB%A4%E5%AE%89%E8%A3%85%E5%85%A8%E9%83%A8%E4%BE%9D%E8%B5%96"><span class="toc-text">3. 一条命令安装全部依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%BC%96%E8%AF%91%E9%A1%B9%E7%9B%AE%EF%BC%9A%E4%B8%A4%E7%A7%8D%E5%A7%BF%E5%8A%BF%EF%BC%8C%E4%BB%BB%E9%80%89"><span class="toc-text">4. 编译项目：两种姿势，任选</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A7%BF%E5%8A%BF-A%EF%BC%9A%E7%BB%8F%E5%85%B8%E6%89%8B%E5%86%99"><span class="toc-text">姿势 A：经典手写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A7%BF%E5%8A%BF-B%EF%BC%9ACMake-%E2%89%A53-19-%E7%9A%84-preset%EF%BC%88%E7%9C%9F%E9%A6%99%EF%BC%89"><span class="toc-text">姿势 B：CMake ≥3.19 的 preset（真香）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%B8%A9%E5%9D%91%E7%8E%B0%E5%9C%BA%EF%BC%9A%E7%BC%BA%E5%A4%B1%E7%B3%BB%E7%BB%9F%E5%BA%93%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F"><span class="toc-text">5. 踩坑现场：缺失系统库怎么办？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E7%A7%81%E6%9C%89%E4%BB%93%E5%BA%93%EF%BC%9A%E5%8F%88%E5%BF%AB%E5%8F%88%E7%A8%B3"><span class="toc-text">6. 私有仓库：又快又稳</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E6%B7%BB%E5%8A%A0%E4%BB%93%E5%BA%93"><span class="toc-text">6.1 添加仓库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E6%9F%A5%E7%9C%8B-%E8%B0%83%E6%95%B4%E9%A1%BA%E5%BA%8F"><span class="toc-text">6.2 查看 &#x2F; 调整顺序</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%8A%8A%E5%8C%85%E6%8E%A8%E4%B8%8A%E5%8E%BB"><span class="toc-text">7. 把包推上去</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF-A%EF%BC%9A%E5%AE%98%E6%96%B9%E5%8C%85%E7%9B%B4%E6%8E%A5%E8%BF%81%E5%88%B0%E7%A7%81%E6%9C%89"><span class="toc-text">场景 A：官方包直接迁到私有</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF-B%EF%BC%9A%E8%87%AA%E7%A0%94%E9%A1%B9%E7%9B%AE"><span class="toc-text">场景 B：自研项目</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E5%91%BD%E4%BB%A4%E5%B0%8F%E6%8A%84%EF%BC%88%E5%BB%BA%E8%AE%AE%E6%94%B6%E8%97%8F%EF%BC%89"><span class="toc-text">8. 命令小抄（建议收藏）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E7%BB%93%E8%AF%AD"><span class="toc-text">9. 结语</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><blockquote>
+<p>本文面向已经“听说过 Conan”的同学，帮你把“能跑起来”到“能上线”的每一步都踩实。官方文档很香，但太长；这篇博客很干，但够短。</p>
+</blockquote>
+<hr>
+<blockquote>
+<p><strong>官网指路</strong><br>Conan 官网：<a href="https://conan.io/" target="_blank" rel="noopener noreferrer">https://conan.io/</a><br>可用包速查：<a href="https://conan.io/center" target="_blank" rel="noopener noreferrer">https://conan.io/center</a><br>官方完整文档（建议完整阅读一遍）：<a href="https://docs.conan.io/2/index.html" target="_blank" rel="noopener noreferrer">https://docs.conan.io/2/index.html</a></p>
+</blockquote>
+<hr>
+<h2 id="1-30-秒完成环境初始化"><a href="#1-30-秒完成环境初始化" class="headerlink" title="1. 30 秒完成环境初始化"></a>1. 30 秒完成环境初始化</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 装 Conan（Python3 自备）</span></span><br><span class="line">pip3 install <span class="string">&quot;conan&gt;=2.17.0&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 生成默认 profile（只跑一次）</span></span><br><span class="line">conan profile detect <span class="attr">--force</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 拉依赖、编缺失</span></span><br><span class="line">conan install . <span class="attr">--build</span>=missing <span class="attr">-s</span> build_type=Release</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 本地打包（可跳过）</span></span><br><span class="line">conan create . <span class="attr">--user</span>=myname</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 推到私有仓库</span></span><br><span class="line">conan upload ffmpeg/5.0 <span class="attr">-r</span> myrepo</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-先把项目摆成“Conan-喜欢的样子”"><a href="#2-先把项目摆成“Conan-喜欢的样子”" class="headerlink" title="2. 先把项目摆成“Conan 喜欢的样子”"></a>2. 先把项目摆成“Conan 喜欢的样子”</h2><p>以 CMake 工程为例，推荐目录：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">conan-fmt-demo/</span><br><span class="line">├── conanfile.txt       # 或 conanfile.py，二选一</span><br><span class="line">├── CMakeLists.txt</span><br><span class="line">└── main.cpp</span><br></pre></td></tr></table></figure>
+
+<h3 id="最小可用-conanfile-txt"><a href="#最小可用-conanfile-txt" class="headerlink" title="最小可用 conanfile.txt"></a>最小可用 conanfile.txt</h3><figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">[requires]</span></span><br><span class="line"><span class="attr">fmt/10.1.1</span></span><br><span class="line"></span><br><span class="line"><span class="attr">[generators]</span></span><br><span class="line"><span class="attr">CMakeDeps</span></span><br><span class="line"><span class="attr">CMakeToolchain</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>说明  </p>
+<ul>
+<li><code>fmt/10.1.1</code>：告诉 Conan“我要这个版本”。  </li>
+<li><code>CMakeDeps + CMakeToolchain</code>：自动生成 <code>fmt-config.cmake</code> 和 toolchain 文件，CMake 一句 <code>find_package(fmt)</code> 就能用。</li>
+</ul>
+</blockquote>
+<p>想知道还有哪些版本？两条路：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conan search <span class="built_in">fmt</span>                  <span class="comment"># 本地+远端一起搜</span></span><br><span class="line"><span class="comment"># 或者打开浏览器：https://conan.io/center</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-一条命令安装全部依赖"><a href="#3-一条命令安装全部依赖" class="headerlink" title="3. 一条命令安装全部依赖"></a>3. 一条命令安装全部依赖</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">conan install . <span class="attr">--build</span>=missing <span class="attr">-s</span> build_type=Release</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>--build=missing</code>：远端没有现成二进制就本地现编。  </li>
+<li>成功后会在 <code>build/Release/generators/</code> 里吐出 <code>conan_toolchain.cmake</code>。</li>
+</ul>
+<hr>
+<h2 id="4-编译项目：两种姿势，任选"><a href="#4-编译项目：两种姿势，任选" class="headerlink" title="4. 编译项目：两种姿势，任选"></a>4. 编译项目：两种姿势，任选</h2><h3 id="姿势-A：经典手写"><a href="#姿势-A：经典手写" class="headerlink" title="姿势 A：经典手写"></a>姿势 A：经典手写</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">cmake <span class="attr">-G</span> <span class="string">&quot;Unix Makefiles&quot;</span> \</span><br><span class="line">      <span class="attr">-DCMAKE_TOOLCHAIN_FILE</span>=build/Release/generators/conan_toolchain.cmake \</span><br><span class="line">      <span class="attr">-DCMAKE_BUILD_TYPE</span>=Release \</span><br><span class="line">      <span class="attr">-S</span> . <span class="attr">-B</span> build/Release</span><br><span class="line">cmake <span class="attr">--build</span> build/Release <span class="attr">-j</span>$(<span class="built_in">nproc</span>)</span><br></pre></td></tr></table></figure>
+
+<h3 id="姿势-B：CMake-≥3-19-的-preset（真香）"><a href="#姿势-B：CMake-≥3-19-的-preset（真香）" class="headerlink" title="姿势 B：CMake ≥3.19 的 preset（真香）"></a>姿势 B：CMake ≥3.19 的 preset（真香）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cmake <span class="attr">--preset</span> conan-default</span><br><span class="line">cmake <span class="attr">--build</span> <span class="attr">--preset</span> conan-release</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>老版本 CMake 想用 preset？官方教你曲线救国：<a href="https://docs.conan.io/2/tutorial/consuming_packages/use_tools_as_conan_packages.html" target="_blank" rel="noopener noreferrer">https://docs.conan.io/2/tutorial/consuming_packages&#x2F;use_tools_as_conan_packages.html</a></p>
+</blockquote>
+<hr>
+<h2 id="5-踩坑现场：缺失系统库怎么办？"><a href="#5-踩坑现场：缺失系统库怎么办？" class="headerlink" title="5. 踩坑现场：缺失系统库怎么办？"></a>5. 踩坑现场：缺失系统库怎么办？</h2><p>典型报错：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ERROR: vaapi/system … No package &#x27;libva&#x27; found</span><br></pre></td></tr></table></figure>
+
+<p>原因：<code>vaapi/system</code> 这类 <code>system</code> 包<strong>不会</strong>帮你编 libva，它假设系统里已经装好。<br>解决（Ubuntu&#x2F;Debian 演示）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 装 apt-file 并更新索引</span></span><br><span class="line"><span class="built_in">sudo</span> apt update &amp;&amp; <span class="built_in">sudo</span> apt install apt-file</span><br><span class="line"><span class="built_in">sudo</span> apt-file update</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 找到提供 libva.pc 的包</span></span><br><span class="line">apt-file search libva.pc</span><br><span class="line"><span class="comment"># 输出：libva-dev: /usr/lib/.../libva.pc</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 装它</span></span><br><span class="line"><span class="built_in">sudo</span> apt install libva-dev</span><br></pre></td></tr></table></figure>
+
+<p>如果缺失的不止一个，可以偷懒用脚本：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/usr/bin/env bash</span></span><br><span class="line"><span class="comment"># 暴力补齐任意 system 包缺失的 .pc 系统依赖</span></span><br><span class="line"><span class="comment"># Ubuntu/Debian 专用</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">set</span> <span class="attr">-euo</span> pipefail</span><br><span class="line"></span><br><span class="line"><span class="comment"># ======== 用户可编辑区域 ========</span></span><br><span class="line">SYSTEM_PKGS=(</span><br><span class="line">  xorg/system</span><br><span class="line">  vaapi/system</span><br><span class="line">  vdpau/system</span><br><span class="line">  </span><br><span class="line">  <span class="comment"># 继续往这里加其他 system 包</span></span><br><span class="line">)</span><br><span class="line"><span class="comment"># ================================</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;=== 开始暴力补齐 system 包缺失依赖 ===&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 确保 apt-file 存在且索引最新</span></span><br><span class="line"><span class="keyword">if</span> ! <span class="built_in">command</span> <span class="attr">-v</span> apt-file &amp;&gt;/dev/null; <span class="keyword">then</span></span><br><span class="line">  <span class="built_in">sudo</span> apt-get update &amp;&amp; <span class="built_in">sudo</span> apt-get install <span class="attr">-y</span> apt-file</span><br><span class="line">  <span class="built_in">sudo</span> apt-file update</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">declare</span> <span class="attr">-A</span> SEEN  <span class="comment"># 记录已处理过的 .pc，避免死循环</span></span><br><span class="line"></span><br><span class="line">pip3 install conan&gt;=2.17.0</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;检测本地编译工具&quot;</span></span><br><span class="line">conan profile detect <span class="attr">--force</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> sys_pkg <span class="keyword">in</span> <span class="string">&quot;<span class="variable">$&#123;SYSTEM_PKGS[@]&#125;</span>&quot;</span>; <span class="keyword">do</span></span><br><span class="line">  <span class="built_in">echo</span> <span class="string">&quot;🔍 检查 <span class="variable">$sys_pkg</span> ...&quot;</span></span><br><span class="line">  <span class="keyword">while</span> :; <span class="keyword">do</span></span><br><span class="line">    OUTPUT=$(<span class="built_in">mktemp</span>)</span><br><span class="line">    <span class="built_in">trap</span> <span class="string">&#x27;rm -f &quot;$OUTPUT&quot;&#x27;</span> EXIT</span><br><span class="line"></span><br><span class="line">    <span class="built_in">set</span> +e</span><br><span class="line">    conan install <span class="attr">--requires</span>=<span class="string">&quot;<span class="variable">$sys_pkg</span>&quot;</span> \</span><br><span class="line">        <span class="attr">-c</span> tools.system.package_manager:mode=check \</span><br><span class="line">        <span class="attr">-c</span> tools.system.package_manager:<span class="built_in">sudo</span>=False \</span><br><span class="line">        &gt;<span class="string">&quot;<span class="variable">$OUTPUT</span>&quot;</span> 2&gt;&amp;1</span><br><span class="line">    RET=$?</span><br><span class="line">    <span class="built_in">set</span> <span class="attr">-e</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 提取所有缺失的 .pc 名</span></span><br><span class="line">    <span class="built_in">mapfile</span> <span class="attr">-t</span> MISSING &lt; &lt;(grep <span class="attr">-oP</span> <span class="string">&quot;No package &#x27;\K[^&#x27;]+&quot;</span> <span class="string">&quot;<span class="variable">$OUTPUT</span>&quot;</span> | <span class="built_in">sort</span> <span class="attr">-u</span>)</span><br><span class="line"></span><br><span class="line">    [[ <span class="variable">$&#123;#MISSING[@]&#125;</span> <span class="attr">-eq</span> 0 ]] &amp;&amp; &#123; <span class="built_in">echo</span> <span class="string">&quot;✅ <span class="variable">$sys_pkg</span> 已满足&quot;</span>; <span class="built_in">break</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> pc <span class="keyword">in</span> <span class="string">&quot;<span class="variable">$&#123;MISSING[@]&#125;</span>&quot;</span>; <span class="keyword">do</span></span><br><span class="line">      [[ <span class="attr">-n</span> <span class="string">&quot;<span class="variable">$&#123;SEEN[$pc]:-&#125;</span>&quot;</span> ]] &amp;&amp; <span class="built_in">continue</span></span><br><span class="line">      SEEN[<span class="variable">$pc</span>]=1</span><br><span class="line"></span><br><span class="line">      <span class="built_in">echo</span> <span class="string">&quot;🔍 查找缺失 .pc：<span class="variable">$pc</span>.pc&quot;</span></span><br><span class="line">      PKG=$(apt-file search <span class="string">&quot;<span class="variable">$pc</span>.pc&quot;</span> | awk <span class="attr">-F</span>: <span class="string">&#x27;&#123;print $1&#125;&#x27;</span> | <span class="built_in">sort</span> <span class="attr">-u</span>)</span><br><span class="line"></span><br><span class="line">      <span class="keyword">case</span> $(<span class="built_in">echo</span> <span class="string">&quot;<span class="variable">$PKG</span>&quot;</span> | <span class="built_in">wc</span> <span class="attr">-l</span>) <span class="keyword">in</span></span><br><span class="line">        0)</span><br><span class="line">          <span class="built_in">echo</span> <span class="string">&quot;⚠️  未找到包含 <span class="variable">$pc</span>.pc 的包，跳过&quot;</span></span><br><span class="line">          <span class="built_in">continue</span></span><br><span class="line">          ;;</span><br><span class="line">        1)</span><br><span class="line">          <span class="built_in">echo</span> <span class="string">&quot;📦 安装 <span class="variable">$PKG</span>&quot;</span></span><br><span class="line">          <span class="built_in">sudo</span> apt-get install <span class="attr">-y</span> <span class="string">&quot;<span class="variable">$PKG</span>&quot;</span></span><br><span class="line">          ;;</span><br><span class="line">        *)</span><br><span class="line">          <span class="built_in">echo</span> <span class="string">&quot;❓ 多个候选包：<span class="variable">$PKG</span>&quot;</span></span><br><span class="line">          <span class="built_in">echo</span> <span class="string">&quot;   请手动处理：sudo apt install &lt;包名&gt;&quot;</span></span><br><span class="line">          ;;</span><br><span class="line">      <span class="keyword">esac</span></span><br><span class="line">    <span class="keyword">done</span></span><br><span class="line">  <span class="keyword">done</span></span><br><span class="line"><span class="keyword">done</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;=== 所有 system 包依赖已补齐 ===&quot;</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>脚本会自动扫描 <code>xorg/system</code>、<code>vaapi/system</code>、<code>vdpau/system</code> 等常见 system 包，缺啥补啥，直到全部绿灯。</p>
+<hr>
+<h2 id="6-私有仓库：又快又稳"><a href="#6-私有仓库：又快又稳" class="headerlink" title="6. 私有仓库：又快又稳"></a>6. 私有仓库：又快又稳</h2><h3 id="6-1-添加仓库"><a href="#6-1-添加仓库" class="headerlink" title="6.1 添加仓库"></a>6.1 添加仓库</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">conan remote add myrepo https://your-private-repo.com <span class="attr">--index</span>=0</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>--index=0</code> 把私有仓库置顶，优先级最高。<br>登录（仅上传时需要）：</p>
+</blockquote>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">conan remote login myrepo &lt;user&gt; <span class="attr">-p</span> &lt;pass&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-2-查看-调整顺序"><a href="#6-2-查看-调整顺序" class="headerlink" title="6.2 查看 &#x2F; 调整顺序"></a>6.2 查看 &#x2F; 调整顺序</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">conan remote list</span><br><span class="line">conan remote remove myrepo          <span class="comment"># 先删</span></span><br><span class="line">conan remote add myrepo &lt;url&gt; <span class="attr">--index</span>=0</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="7-把包推上去"><a href="#7-把包推上去" class="headerlink" title="7. 把包推上去"></a>7. 把包推上去</h2><h3 id="场景-A：官方包直接迁到私有"><a href="#场景-A：官方包直接迁到私有" class="headerlink" title="场景 A：官方包直接迁到私有"></a>场景 A：官方包直接迁到私有</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conan install <span class="attr">--requires</span>=ffmpeg/5.0@ <span class="attr">--build</span>=missing</span><br><span class="line">conan upload ffmpeg/5.0 <span class="attr">-r</span> myrepo <span class="attr">--confirm</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="场景-B：自研项目"><a href="#场景-B：自研项目" class="headerlink" title="场景 B：自研项目"></a>场景 B：自研项目</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conan create . <span class="attr">--user</span>=mychannel</span><br><span class="line">conan upload mylib/1.0@mychannel <span class="attr">-r</span> myrepo <span class="attr">--confirm</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="8-命令小抄（建议收藏）"><a href="#8-命令小抄（建议收藏）" class="headerlink" title="8. 命令小抄（建议收藏）"></a>8. 命令小抄（建议收藏）</h2><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查看本地缓存</td>
+<td><code>conan list &#39;*&#39;</code></td>
+</tr>
+<tr>
+<td>删除本地包</td>
+<td><code>conan remove &lt;ref&gt;</code></td>
+</tr>
+<tr>
+<td>搜索远端包</td>
+<td><code>conan search &lt;pkg&gt; -r myrepo</code></td>
+</tr>
+<tr>
+<td>查看 profile 路径</td>
+<td><code>conan profile path default</code></td>
+</tr>
+<tr>
+<td>编辑 profile</td>
+<td><code>conan profile edit default</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="9-结语"><a href="#9-结语" class="headerlink" title="9. 结语"></a>9. 结语</h2><ul>
+<li>装好 Conan → <code>profile detect</code> → <code>conan install</code>，项目就跑起来了。  </li>
+<li>缺系统库 → <code>apt-file</code> 搜 <code>-dev</code> 包，或者一键脚本。  </li>
+<li>私有仓库 → <code>remote add --index=0</code> 置顶，上传一条命令搞定。</li>
+</ul>
+<p>祝你编译愉快，一路无坑！</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/conan/">#conan</a>
+            
+              <a class="tag" href="/tags/cmake/">#cmake</a>
+            
+              <a class="tag" href="/tags/python/">#python</a>
+            
+              <a class="tag" href="/tags/python3/">#python3</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2026/11067bfe5e.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">一款轻量的面向 Markdown 的阅读器</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2025/0772985.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">FFmpeg开发指南：从核心概念到实战录制</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2025/08297bee2f.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-30-%E7%A7%92%E5%AE%8C%E6%88%90%E7%8E%AF%E5%A2%83%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">1. 30 秒完成环境初始化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%85%88%E6%8A%8A%E9%A1%B9%E7%9B%AE%E6%91%86%E6%88%90%E2%80%9CConan-%E5%96%9C%E6%AC%A2%E7%9A%84%E6%A0%B7%E5%AD%90%E2%80%9D"><span class="toc-text">2. 先把项目摆成“Conan 喜欢的样子”</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E5%8F%AF%E7%94%A8-conanfile-txt"><span class="toc-text">最小可用 conanfile.txt</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E4%B8%80%E6%9D%A1%E5%91%BD%E4%BB%A4%E5%AE%89%E8%A3%85%E5%85%A8%E9%83%A8%E4%BE%9D%E8%B5%96"><span class="toc-text">3. 一条命令安装全部依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%BC%96%E8%AF%91%E9%A1%B9%E7%9B%AE%EF%BC%9A%E4%B8%A4%E7%A7%8D%E5%A7%BF%E5%8A%BF%EF%BC%8C%E4%BB%BB%E9%80%89"><span class="toc-text">4. 编译项目：两种姿势，任选</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A7%BF%E5%8A%BF-A%EF%BC%9A%E7%BB%8F%E5%85%B8%E6%89%8B%E5%86%99"><span class="toc-text">姿势 A：经典手写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A7%BF%E5%8A%BF-B%EF%BC%9ACMake-%E2%89%A53-19-%E7%9A%84-preset%EF%BC%88%E7%9C%9F%E9%A6%99%EF%BC%89"><span class="toc-text">姿势 B：CMake ≥3.19 的 preset（真香）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%B8%A9%E5%9D%91%E7%8E%B0%E5%9C%BA%EF%BC%9A%E7%BC%BA%E5%A4%B1%E7%B3%BB%E7%BB%9F%E5%BA%93%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F"><span class="toc-text">5. 踩坑现场：缺失系统库怎么办？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E7%A7%81%E6%9C%89%E4%BB%93%E5%BA%93%EF%BC%9A%E5%8F%88%E5%BF%AB%E5%8F%88%E7%A8%B3"><span class="toc-text">6. 私有仓库：又快又稳</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E6%B7%BB%E5%8A%A0%E4%BB%93%E5%BA%93"><span class="toc-text">6.1 添加仓库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E6%9F%A5%E7%9C%8B-%E8%B0%83%E6%95%B4%E9%A1%BA%E5%BA%8F"><span class="toc-text">6.2 查看 &#x2F; 调整顺序</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%8A%8A%E5%8C%85%E6%8E%A8%E4%B8%8A%E5%8E%BB"><span class="toc-text">7. 把包推上去</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF-A%EF%BC%9A%E5%AE%98%E6%96%B9%E5%8C%85%E7%9B%B4%E6%8E%A5%E8%BF%81%E5%88%B0%E7%A7%81%E6%9C%89"><span class="toc-text">场景 A：官方包直接迁到私有</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF-B%EF%BC%9A%E8%87%AA%E7%A0%94%E9%A1%B9%E7%9B%AE"><span class="toc-text">场景 B：自研项目</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E5%91%BD%E4%BB%A4%E5%B0%8F%E6%8A%84%EF%BC%88%E5%BB%BA%E8%AE%AE%E6%94%B6%E8%97%8F%EF%BC%89"><span class="toc-text">8. 命令小抄（建议收藏）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E7%BB%93%E8%AF%AD"><span class="toc-text">9. 结语</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

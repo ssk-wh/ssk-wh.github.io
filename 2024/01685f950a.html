@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>软件包依赖关系分析工具 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="原理 通过 apt 命令分析系统中安装的软件包的依赖关系，生成符合 mermaid 语法的配置文件，再通过 dot 命令生成 svg 图。 实现 确保电脑上安装了 dot 命令 sudo apt install graphviz 用法 可以给上述脚本添加可执行权限，运行时添加 -…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2024/01685f950a.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="软件包依赖关系分析工具 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="原理 通过 apt 命令分析系统中安装的软件包的依赖关系，生成符合 mermaid 语法的配置文件，再通过 dot 命令生成 svg 图。 实现 确保电脑上安装了 dot 命令 sudo apt install graphviz 用法 可以给上述脚本添加可执行权限，运行时添加 -…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2024/01685f950a.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:258">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Linux/">Linux</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">软件包依赖关系分析工具</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2024-01-31T00:00:00.000Z">2024-01-31</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>170 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>1 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2024-06-24</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/apt/">#apt</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%90%86"><span class="toc-text">原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0"><span class="toc-text">实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E6%B3%95"><span class="toc-text">用法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98"><span class="toc-text">实战</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%87%E6%B3%A8"><span class="toc-text">备注</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><h2 id="原理"><a href="#原理" class="headerlink" title="原理"></a>原理</h2><p>通过 apt 命令分析系统中安装的软件包的依赖关系，生成符合 mermaid 语法的配置文件，再通过 dot 命令生成 svg 图。</p>
+<h2 id="实现"><a href="#实现" class="headerlink" title="实现"></a>实现</h2><p>确保电脑上安装了 dot 命令<br><code>sudo apt install graphviz</code></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br><span class="line">273</span><br><span class="line">274</span><br><span class="line">275</span><br><span class="line">276</span><br><span class="line">277</span><br><span class="line">278</span><br><span class="line">279</span><br><span class="line">280</span><br><span class="line">281</span><br><span class="line">282</span><br><span class="line">283</span><br><span class="line">284</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#! /bin/bash</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Author: ssk-wh</span></span><br><span class="line"><span class="comment"># Date: 2024.01.29</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># @para: null</span></span><br><span class="line"><span class="comment"># 输出帮助信息</span></span><br><span class="line"><span class="keyword">function</span> <span class="function"><span class="title">print_usage</span></span>() &#123;</span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;Usage:</span></span><br><span class="line"><span class="string">    用于分析软件包依赖的工具,最终在当前目录生成一张依赖关系图</span></span><br><span class="line"><span class="string">    </span></span><br><span class="line"><span class="string">    -h 输出帮助手册</span></span><br><span class="line"><span class="string">    -a 输出所有已安装软件包的依赖关系 (不要用 -a 参数，生成的 svg 图恐怕没有电脑能流畅地查看)</span></span><br><span class="line"><span class="string">    -m : 对指定软件包进行mark,生成的svg图中会进行特殊标记</span></span><br><span class="line"><span class="string">    -d : 指定查找深度，默认不限制，仅当指定分析特定应用时生效，配合 -p 参数生效</span></span><br><span class="line"><span class="string">    -p : 分析指定软件包的被依赖关系图</span></span><br><span class="line"><span class="string">    </span></span><br><span class="line"><span class="string">    用例:</span></span><br><span class="line"><span class="string">    分析dde-dock的被依赖关系图,递归查找深度为2,如果存在startdde,就加个颜色标记</span></span><br><span class="line"><span class="string">    generate_rdepends.sh -p dde-dock -d 2 -m startdde</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">    分析所有已安装软件包的依赖关系</span></span><br><span class="line"><span class="string">    generate_rdepends.sh -a&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">rdepends_file=<span class="string">&quot;/tmp/rdepends.tmp&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># @para：file 目标文件</span></span><br><span class="line"><span class="comment"># @para: text 传入的内容</span></span><br><span class="line"><span class="comment"># 将内容以追加的方式写入文件中</span></span><br><span class="line"><span class="comment"># @example: write_to_file &quot;/tmp/tmp.file&quot; &quot;write strings&quot;</span></span><br><span class="line"><span class="keyword">function</span> <span class="function"><span class="title">write_to_file</span></span>() &#123;</span><br><span class="line">    <span class="built_in">local</span> _dest_file=<span class="variable">$1</span></span><br><span class="line">    <span class="built_in">local</span> _write_string=<span class="variable">$2</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="variable">$_write_string</span> &gt;&gt; <span class="variable">$_dest_file</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># @para：null</span></span><br><span class="line"><span class="comment"># 获取已安装软件包列表,返回一个数组</span></span><br><span class="line"><span class="keyword">function</span> <span class="function"><span class="title">get_installed_packages</span></span>() &#123;</span><br><span class="line">    <span class="built_in">local</span> _packages=()  <span class="comment"># 定义空数组存储软件包名称</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 使用 dpkg -l 命令获取已安装软件包列表，提取软件包名称并添加到数组中（排除带dbgsym或者dev的包）</span></span><br><span class="line">    <span class="built_in">mapfile</span> <span class="attr">-t</span> _packages &lt; &lt;(dpkg <span class="attr">-l</span> | grep <span class="attr">-vi</span> <span class="string">&quot;dbgsym&quot;</span>| awk <span class="string">&#x27;/^ii/ &#123;print $2&#125;&#x27;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 返回软件包名称数组</span></span><br><span class="line">    <span class="built_in">printf</span> <span class="string">&#x27;%s\n&#x27;</span> <span class="string">&quot;<span class="variable">$&#123;_packages[@]&#125;</span>&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># @para: package 软件包名</span></span><br><span class="line"><span class="comment"># 分析此软件包被哪些软件包所依赖，返回一组包名列表(仅统计系统中安装的应用)</span></span><br><span class="line"><span class="comment"># @example: get_package_rdepends &quot;dde-dock&quot; </span></span><br><span class="line"><span class="keyword">function</span> <span class="function"><span class="title">get_package_rdepends</span></span>() &#123;</span><br><span class="line">    <span class="built_in">local</span> _package=<span class="variable">$1</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">local</span> _limit_packages=($(get_installed_packages))</span><br><span class="line">    <span class="comment"># echo &quot;系统中安装的应用列表:&quot;</span></span><br><span class="line">    <span class="comment"># printf &#x27;%s\n&#x27; &quot;$&#123;_limit_packages[@]&#125;&quot;</span></span><br><span class="line"></span><br><span class="line">    command_output=$(apt rdepends <span class="variable">$_package</span>)</span><br><span class="line"></span><br><span class="line">    output_list=()</span><br><span class="line">    <span class="keyword">while</span> IFS= <span class="built_in">read</span> <span class="attr">-r</span> line; <span class="keyword">do</span></span><br><span class="line">        <span class="comment"># echo &quot;line:&quot; $line</span></span><br><span class="line">        <span class="comment"># 分析包含&quot;依赖&quot;的行</span></span><br><span class="line">        <span class="keyword">if</span> [[ <span class="string">&quot;<span class="variable">$line</span>&quot;</span> == *<span class="string">&quot;依赖: &quot;</span>* ]]; <span class="keyword">then</span></span><br><span class="line">            output_string=<span class="string">&quot;<span class="variable">$&#123;line/依赖: /&#125;</span>&quot;</span></span><br><span class="line">            <span class="comment"># 去掉竖线</span></span><br><span class="line">            output_string=$(<span class="built_in">echo</span> <span class="string">&quot;<span class="variable">$output_string</span>&quot;</span> | <span class="built_in">tr</span> <span class="attr">-d</span> <span class="string">&#x27;|&#x27;</span>)</span><br><span class="line">            <span class="comment"># 去掉版本信息</span></span><br><span class="line">            <span class="keyword">while</span> [[ <span class="variable">$output_string</span> == *<span class="string">&#x27;(&#x27;</span>* &amp;&amp; <span class="variable">$output_string</span> == *<span class="string">&#x27;)&#x27;</span>* ]]; <span class="keyword">do</span></span><br><span class="line">                output_string=<span class="string">&quot;<span class="variable">$&#123;output_string%%(*&#125;</span><span class="variable">$&#123;output_string#*)&#125;</span>&quot;</span></span><br><span class="line">            <span class="keyword">done</span></span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 去除空格</span></span><br><span class="line">        output_string=$(<span class="built_in">echo</span> <span class="string">&quot;<span class="variable">$output_string</span>&quot;</span> | sed <span class="string">&#x27;s/ //g&#x27;</span>)</span><br><span class="line">        <span class="keyword">if</span> ! [[ <span class="string">&quot; <span class="variable">$&#123;_limit_packages[*]&#125;</span> &quot;</span> == *<span class="string">&quot;<span class="variable">$output_string</span>&quot;</span>* ]]; <span class="keyword">then</span></span><br><span class="line">            <span class="comment"># &quot;未安装的软件包，忽略&quot;</span></span><br><span class="line">            <span class="comment"># echo &quot;@@@&quot;</span></span><br><span class="line">            <span class="built_in">continue</span>;</span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 将结果添加到列表中（如果列表中不存在相同的内容）</span></span><br><span class="line">        <span class="keyword">if</span> ! [[ <span class="string">&quot; <span class="variable">$&#123;output_list[@]&#125;</span> &quot;</span> =~ <span class="string">&quot; <span class="variable">$output_string</span> &quot;</span> ]]; <span class="keyword">then</span></span><br><span class="line">            output_list+=(<span class="string">&quot;<span class="variable">$output_string</span>&quot;</span>)</span><br><span class="line">            <span class="comment"># echo &quot;###&quot; $output_string</span></span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">done</span> &lt;&lt;&lt; <span class="string">&quot;<span class="variable">$command_output</span>&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> <span class="variable">$&#123;output_list[@]&#125;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查过的软件包都记录下，避免重复查询</span></span><br><span class="line">used_package_list=()</span><br><span class="line"><span class="comment"># 记录当前查询深度</span></span><br><span class="line">depth=1</span><br><span class="line"></span><br><span class="line"><span class="comment"># @para: package 软件包名</span></span><br><span class="line"><span class="comment"># @para: package_rdepends_list 包名列表</span></span><br><span class="line"><span class="comment"># 递归函数：分析此软件包和package_rdepends_list中的包名间的被依赖关系，层层查找，将内容输出到配置文件中</span></span><br><span class="line"><span class="comment"># @example: generate_package_digraph &quot;dde-dock&quot; $package_list</span></span><br><span class="line"><span class="keyword">function</span> <span class="function"><span class="title">generate_package_digraph</span></span>() &#123;</span><br><span class="line">    <span class="built_in">local</span> _package=<span class="variable">$1</span></span><br><span class="line">    <span class="built_in">local</span> _depth=<span class="variable">$2</span></span><br><span class="line">    <span class="built_in">local</span> _package_mark=<span class="variable">$3</span></span><br><span class="line">    <span class="built_in">shift</span></span><br><span class="line">    <span class="built_in">shift</span></span><br><span class="line">    <span class="built_in">shift</span>                               <span class="comment"># 将参数向左移动一个位置以获得数组</span></span><br><span class="line">    <span class="built_in">local</span> _package_rdepends_list=(<span class="string">&quot;<span class="variable">$@</span>&quot;</span>)       <span class="comment"># 获取移动后的参数列表</span></span><br><span class="line">  </span><br><span class="line">    depth=$((depth + <span class="number">1</span>))</span><br><span class="line">    <span class="keyword">if</span> [ <span class="string">&quot;<span class="variable">$_depth</span>&quot;</span> <span class="attr">-ne</span> <span class="attr">-1</span> ] &amp;&amp; [ <span class="string">&quot;<span class="variable">$depth</span>&quot;</span> <span class="attr">-gt</span> <span class="variable">$_depth</span> ]; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">echo</span> <span class="string">&quot;^^^ 超出最大查询深度: <span class="variable">$_depth</span>&quot;</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="comment"># 已经进行过rdenpeds操作的包记录一下,避免重复统计</span></span><br><span class="line">        <span class="keyword">if</span> ! [[ <span class="string">&quot; <span class="variable">$&#123;used_package_list[@]&#125;</span> &quot;</span> =~ <span class="string">&quot; <span class="variable">$_package</span> &quot;</span> ]]; <span class="keyword">then</span></span><br><span class="line">            used_package_list+=(<span class="string">&quot;<span class="variable">$_package</span>&quot;</span>)</span><br><span class="line">            </span><br><span class="line">            <span class="comment"># 获取数组的大小</span></span><br><span class="line">            array_size=<span class="string">&quot;<span class="variable">$&#123;#_package_rdepends_list[@]&#125;</span>&quot;</span></span><br><span class="line">            <span class="comment"># 判断数组是否为空并进行相应操作</span></span><br><span class="line">            <span class="keyword">if</span> [[ <span class="variable">$array_size</span> <span class="attr">-ne</span> 0 ]]; <span class="keyword">then</span></span><br><span class="line">                <span class="built_in">echo</span> <span class="string">&quot;== 正在生成软件包的依赖数据:&quot;</span> <span class="variable">$_package</span> <span class="string">&quot;被依赖软件包列表数量:&quot;</span> <span class="variable">$array_size</span></span><br><span class="line">                <span class="comment"># echo &quot;    depth:&quot; $depth</span></span><br><span class="line">                <span class="comment"># 遍历列表并输出每个字符串</span></span><br><span class="line">                <span class="keyword">for</span> rdepends_package <span class="keyword">in</span> <span class="string">&quot;<span class="variable">$&#123;_package_rdepends_list[@]&#125;</span>&quot;</span>; <span class="keyword">do</span></span><br><span class="line">                    <span class="built_in">echo</span> <span class="string">&quot;    handle package:&quot;</span> <span class="variable">$rdepends_package</span></span><br><span class="line">                    <span class="keyword">if</span> [[ <span class="string">&quot;<span class="variable">$rdepends_package</span>&quot;</span> == <span class="string">&quot;<span class="variable">$_package_mark</span>&quot;</span> ]]; <span class="keyword">then</span></span><br><span class="line">                        write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;  node [shape=box,style=filled,color=\&quot;.7 .3 1.0\&quot;];&quot;</span></span><br><span class="line">                    <span class="keyword">fi</span></span><br><span class="line">                    write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;  \&quot;<span class="variable">$_package</span>\&quot;-&gt;\&quot;<span class="variable">$rdepends_package</span>\&quot;;&quot;</span></span><br><span class="line">                    <span class="keyword">if</span> [[ <span class="string">&quot;<span class="variable">$rdepends_package</span>&quot;</span> == <span class="string">&quot;<span class="variable">$_package_mark</span>&quot;</span> ]]; <span class="keyword">then</span></span><br><span class="line">                        write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;  node [shape=\&quot;\&quot;, style=\&quot;\&quot;, color=\&quot;\&quot;];&quot;</span></span><br><span class="line">                    <span class="keyword">fi</span></span><br><span class="line">                <span class="keyword">done</span></span><br><span class="line">                </span><br><span class="line">                <span class="comment"># 递归一遍</span></span><br><span class="line">                <span class="keyword">for</span> rdepends_package <span class="keyword">in</span> <span class="string">&quot;<span class="variable">$&#123;_package_rdepends_list[@]&#125;</span>&quot;</span>; <span class="keyword">do</span></span><br><span class="line">                    new_package_rdepends_list=($(get_package_rdepends <span class="string">&quot;<span class="variable">$rdepends_package</span>&quot;</span>))</span><br><span class="line">                    generate_package_digraph <span class="string">&quot;<span class="variable">$rdepends_package</span>&quot;</span> <span class="string">&quot;<span class="variable">$_depth</span>&quot;</span> <span class="string">&quot;<span class="variable">$_package_mark</span>&quot;</span> <span class="variable">$&#123;new_package_rdepends_list[@]&#125;</span></span><br><span class="line">                <span class="keyword">done</span></span><br><span class="line"></span><br><span class="line">            <span class="keyword">fi</span></span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            <span class="built_in">echo</span> <span class="string">&quot;已查询过，忽略本次查询&quot;</span></span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">    depth=$((depth - <span class="number">1</span>))</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># 生成所有安装应用的的依赖关系图</span></span><br><span class="line"><span class="keyword">function</span> <span class="function"><span class="title">generate_all</span></span>() &#123;</span><br><span class="line">    <span class="built_in">local</span> _package_mark=<span class="variable">$1</span></span><br><span class="line">    </span><br><span class="line">    <span class="comment"># 1\清除旧的配置文件</span></span><br><span class="line">    <span class="built_in">rm</span> <span class="attr">-f</span> <span class="variable">$rdepends_file</span></span><br><span class="line">    <span class="built_in">touch</span> <span class="variable">$rdepends_file</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 2\生成head部分内容</span></span><br><span class="line">    write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;digraph basicGraph &#123;&quot;</span></span><br><span class="line">    write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;rankdir = LR  &quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 3\逐个遍历已安装的应用</span></span><br><span class="line">    _installed_packages=($(get_installed_packages))</span><br><span class="line">    <span class="keyword">for</span> package <span class="keyword">in</span> <span class="string">&quot;<span class="variable">$&#123;_installed_packages[@]&#125;</span>&quot;</span>; <span class="keyword">do</span></span><br><span class="line">        <span class="built_in">echo</span> <span class="string">&quot;handle package:&quot;</span> <span class="variable">$package</span></span><br><span class="line">        _rdepends_list=($(get_package_rdepends <span class="variable">$package</span>))</span><br><span class="line">        <span class="keyword">for</span> rdepends_package <span class="keyword">in</span> <span class="string">&quot;<span class="variable">$&#123;_rdepends_list[@]&#125;</span>&quot;</span>; <span class="keyword">do</span></span><br><span class="line">            write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;  \&quot;<span class="variable">$package</span>\&quot;-&gt;\&quot;<span class="variable">$rdepends_package</span>\&quot;;&quot;</span></span><br><span class="line">        <span class="keyword">done</span></span><br><span class="line">    <span class="keyword">done</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 4\生成foot部分内容</span></span><br><span class="line">    write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;&#125;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 5\将配置文件转换为svg图片</span></span><br><span class="line">    dot <span class="attr">-Tsvg</span> <span class="variable">$rdepends_file</span> <span class="attr">-o</span> rdepends.svg</span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;done&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 生成指定包的关系图</span></span><br><span class="line"><span class="keyword">function</span> <span class="function"><span class="title">generate_by_package</span></span>() &#123;</span><br><span class="line">    <span class="built_in">local</span> _package=<span class="variable">$1</span></span><br><span class="line">    <span class="built_in">local</span> _depth=<span class="variable">$2</span></span><br><span class="line">    <span class="built_in">local</span> _package_mark=<span class="variable">$3</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 1\清除旧的配置文件</span></span><br><span class="line">    <span class="built_in">rm</span> <span class="attr">-f</span> <span class="variable">$rdepends_file</span></span><br><span class="line">    <span class="built_in">touch</span> <span class="variable">$rdepends_file</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 2\生成head部分内容</span></span><br><span class="line">    write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;digraph basicGraph &#123;&quot;</span></span><br><span class="line">    write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;rankdir = LR  &quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;开始查找软件包的被依赖关系:&quot;</span> <span class="variable">$_package</span></span><br><span class="line">    <span class="comment"># package_rdepends_list=($(get_package_rdepends &quot;$_package&quot; &quot;$_installed_packages&quot;))</span></span><br><span class="line">    <span class="comment"># printf &#x27;%s\n&#x27; &quot;$&#123;package_rdepends_list[@]&#125;&quot;</span></span><br><span class="line">    <span class="comment"># exit 0</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 3\开始查询</span></span><br><span class="line">    <span class="comment"># 查找被哪些包依赖，在递归这些被依赖的包又被哪些包依赖，递归一次层深加1，可以通过 -d 参数指定查询深度</span></span><br><span class="line">    <span class="comment"># bash的第一个小坑,取list要加括号 </span></span><br><span class="line">    package_rdepends_list=($(get_package_rdepends <span class="string">&quot;<span class="variable">$_package</span>&quot;</span>))</span><br><span class="line">    <span class="comment"># bash的第二个小坑,不要传入一个空的参数，会其他后面的参数受到影响</span></span><br><span class="line">    generate_package_digraph <span class="string">&quot;<span class="variable">$_package</span>&quot;</span> <span class="string">&quot;<span class="variable">$_depth</span>&quot;</span> <span class="string">&quot;<span class="variable">$_package_mark</span>&quot;</span> <span class="string">&quot;<span class="variable">$&#123;package_rdepends_list[@]&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 4\生成foot部分内容</span></span><br><span class="line">    write_to_file <span class="variable">$rdepends_file</span> <span class="string">&quot;&#125;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 5\将配置文件转换为svg图片</span></span><br><span class="line">    dot <span class="attr">-Tsvg</span> <span class="variable">$rdepends_file</span> <span class="attr">-o</span> <span class="variable">$_package</span><span class="string">&quot;.svg&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;done&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">################################################ start ################################################</span></span><br><span class="line"></span><br><span class="line">option_mark=<span class="string">&quot;dde&quot;</span></span><br><span class="line">option_depth=-1</span><br><span class="line">option_package=<span class="string">&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">option_mark_set=<span class="literal">false</span></span><br><span class="line">option_all_set=<span class="literal">false</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 解析命令行参数</span></span><br><span class="line"><span class="keyword">while</span> <span class="built_in">getopts</span> <span class="string">&quot;:am:d:p:h&quot;</span> opt; <span class="keyword">do</span></span><br><span class="line">  <span class="keyword">case</span> <span class="variable">$opt</span> <span class="keyword">in</span></span><br><span class="line">    a)</span><br><span class="line">        option_all_set=<span class="literal">true</span></span><br><span class="line">        ;;</span><br><span class="line">    m)</span><br><span class="line">        option_mark=<span class="string">&quot;<span class="variable">$OPTARG</span>&quot;</span></span><br><span class="line">        option_mark_set=<span class="literal">true</span></span><br><span class="line">        ;;</span><br><span class="line">    d)</span><br><span class="line">        option_depth=<span class="string">&quot;<span class="variable">$OPTARG</span>&quot;</span></span><br><span class="line">        ;;</span><br><span class="line">    p)</span><br><span class="line">        option_package=<span class="string">&quot;<span class="variable">$OPTARG</span>&quot;</span></span><br><span class="line">        ;;</span><br><span class="line">    h)</span><br><span class="line">        print_usage</span><br><span class="line">        <span class="built_in">exit</span> 0</span><br><span class="line">        ;;</span><br><span class="line">    \?)</span><br><span class="line">        <span class="built_in">echo</span> <span class="string">&quot;Invalid option: -<span class="variable">$OPTARG</span>&quot;</span></span><br><span class="line">        <span class="built_in">exit</span> 1</span><br><span class="line">        ;;</span><br><span class="line">    :)</span><br><span class="line">        <span class="built_in">echo</span> <span class="string">&quot;Option -<span class="variable">$OPTARG</span> requires an argument.&quot;</span></span><br><span class="line">        <span class="built_in">exit</span> 1</span><br><span class="line">        ;;</span><br><span class="line">  <span class="keyword">esac</span></span><br><span class="line"><span class="keyword">done</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># -a 则分析所有已安装软件包的依赖关系</span></span><br><span class="line"><span class="keyword">if</span> <span class="variable">$option_all_set</span>; <span class="keyword">then</span></span><br><span class="line">    <span class="comment"># 默认mark dde项目</span></span><br><span class="line">    generate_all <span class="variable">$option_mark</span></span><br><span class="line">    <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 指定的软件包名不为空，分析此软件包的被依赖关系</span></span><br><span class="line"><span class="keyword">if</span> [ <span class="attr">-n</span> <span class="string">&quot;<span class="variable">$option_package</span>&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">    <span class="keyword">if</span> ! <span class="variable">$option_mark_set</span>; <span class="keyword">then</span></span><br><span class="line">        <span class="comment"># 指定 -p 但未指定 -m,直接标记 -p 指向的软件包</span></span><br><span class="line">        option_mark=<span class="variable">$option_package</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;package:&quot;</span> <span class="variable">$option_package</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;depth:&quot;</span> <span class="variable">$option_depth</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;mark:&quot;</span> <span class="variable">$option_mark</span></span><br><span class="line">    generate_by_package <span class="variable">$option_package</span> <span class="variable">$option_depth</span> <span class="variable">$option_mark</span></span><br><span class="line">    <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    print_usage</span><br><span class="line">    <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">fi</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="用法"><a href="#用法" class="headerlink" title="用法"></a>用法</h2><p>可以给上述脚本添加可执行权限，运行时添加 -h 参数可输出帮助信息。<br><code>chmod +x generate_rdepends.sh</code><br><code>generate_rdepends.sh -h</code></p>
+<h2 id="实战"><a href="#实战" class="headerlink" title="实战"></a>实战</h2><p>在 UOS 系统中运行以下命令<br><code>generate_rdepends.sh -p libdtkwidget5 -m dde-dock</code><br>得到的依赖图内容如下</p>
+<p><img loading="lazy" decoding="async" src="/2024/01685f950a/1.svg"></p>
+<h2 id="备注"><a href="#备注" class="headerlink" title="备注"></a>备注</h2><p>通过上面的脚本可以分析某个软件包的被依赖项，如果是分析其依赖项，可以通过 <code>debtree -b [package_name]</code> 实现。</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/apt/">#apt</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2024/029209f875.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">性能分析-火焰图</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2023/104b4fafed.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">GammaRay代码导图</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2024/01685f950a.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%90%86"><span class="toc-text">原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0"><span class="toc-text">实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E6%B3%95"><span class="toc-text">用法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98"><span class="toc-text">实战</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%87%E6%B3%A8"><span class="toc-text">备注</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

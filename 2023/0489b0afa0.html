@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>Desktop Application Autostart Specification(桌面应用程序自动启动规范) · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="原文链接： https://specifications.freedesktop.org/autostart-spec/autostart-spec-0.5.html 介绍 该文档(草稿)定义了一种在桌面环境启动期间和安装可移动介质后自动启动应用程序的方法。 本规范中的一些文件位…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2023/0489b0afa0.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Desktop Application Autostart Specification(桌面应用程序自动启动规范) · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="原文链接： https://specifications.freedesktop.org/autostart-spec/autostart-spec-0.5.html 介绍 该文档(草稿)定义了一种在桌面环境启动期间和安装可移动介质后自动启动应用程序的方法。 本规范中的一些文件位…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2023/0489b0afa0.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:172">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Freedesktop/">Freedesktop</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">Desktop Application Autostart Specification(桌面应用程序自动启动规范)</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2023-04-24T21:56:15.000Z">2023-04-24</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>1425 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>4 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2023-07-19</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/AutoStart/">#AutoStart</a>
+        
+          <a class="tag" href="/tags/%E6%A0%87%E5%87%86/">#标准</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%8B%E7%BB%8D"><span class="toc-text">介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E6%9C%9F%E9%97%B4%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F"><span class="toc-text">启动期间自动启动应用程序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E7%9B%AE%E5%BD%95"><span class="toc-text">自动启动目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F-desktop-%E6%96%87%E4%BB%B6"><span class="toc-text">应用程序 .desktop 文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Hidden-Key"><span class="toc-text">Hidden Key</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#OnlyShowIn-and-NotShowIn-Keys"><span class="toc-text">OnlyShowIn and NotShowIn Keys</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TryExec-Key"><span class="toc-text">TryExec Key</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%96%BD%E8%AF%B4%E6%98%8E"><span class="toc-text">实施说明</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%90%8E%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F"><span class="toc-text">安装后自动启动应用程序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E6%96%87%E4%BB%B6"><span class="toc-text">自动启动文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E6%89%93%E5%BC%80%E6%96%87%E4%BB%B6"><span class="toc-text">自动打开文件</span></a></li></ol></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><p>原文链接： <a href="https://specifications.freedesktop.org/autostart-spec/autostart-spec-0.5.html" target="_blank" rel="noopener noreferrer">https://specifications.freedesktop.org/autostart-spec/autostart-spec-0.5.html</a></p>
+<h1 id="介绍"><a href="#介绍" class="headerlink" title="介绍"></a>介绍</h1><p>该文档(草稿)定义了一种在桌面环境启动期间和安装可移动介质后自动启动应用程序的方法。</p>
+<p>本规范中的一些文件位置是根据 <a href="http://standards.freedesktop.org/basedir-spec/" target="_blank" rel="noopener noreferrer">“桌面基本目录规范”</a>指定的。</p>
+<span id="more"></span>
+
+<h1 id="启动期间自动启动应用程序"><a href="#启动期间自动启动应用程序" class="headerlink" title="启动期间自动启动应用程序"></a>启动期间自动启动应用程序</h1><p>通过将应用程序的 .desktop 文件放置在自动启动目录之一中，应用程序将在用户登录后在用户桌面环境启动期间自动启动。</p>
+<h2 id="自动启动目录"><a href="#自动启动目录" class="headerlink" title="自动启动目录"></a>自动启动目录</h2><p>自动启动目录是 $XDG_CONFIG_DIRS&#x2F;autostart，根据 <a href="http://standards.freedesktop.org/basedir-spec/" target="_blank" rel="noopener noreferrer">“桌面基本目录规范”</a>中的 <a href="http://standards.freedesktop.org/basedir-spec/basedir-spec-latest.html#referencing" target="_blank" rel="noopener noreferrer">“引用此规范”</a>部分定义。</p>
+<p>如果相同的文件名位于多个自动启动目录下，则应仅使用最重要(优先级最高)目录下的文件。</p>
+<p>示例：如果未设置 $XDG_CONFIG_HOME，则用户主目录中的自动启动目录为 ~&#x2F;.config&#x2F;autostart&#x2F;</p>
+<p>示例：如果未设置 $XDG_CONFIG_DIRS，则系统范围的自动启动目录为 &#x2F;etc&#x2F;xdg&#x2F;autostart&#x2F;</p>
+<p>示例：如果未设置 $XDG_CONFIG_HOME 和 $XDG_CONFIG_DIRS，并且存在 &#x2F;etc&#x2F;xdg&#x2F;autostart&#x2F;foo.desktop 和 ~&#x2F;.config&#x2F;autostart&#x2F;foo.desktop 这两个文件，则只有文件 ~&#x2F;.config&#x2F;autostart&#x2F;foo。 desktop 将被使用，因为 ~&#x2F;.config&#x2F;autostart&#x2F; 比 &#x2F;etc&#x2F;xdg&#x2F;autostart&#x2F; 目录优先级更高</p>
+<h2 id="应用程序-desktop-文件"><a href="#应用程序-desktop-文件" class="headerlink" title="应用程序 .desktop 文件"></a>应用程序 .desktop 文件</h2><p>应用程序 .desktop 文件必须具有<a href="http://standards.freedesktop.org/desktop-entry-spec/" target="_blank" rel="noopener noreferrer">“桌面条目规范”</a> 中定义的格式。所有键都应按定义解释，但有以下例外情况，以考虑到自动启动目录中的 .desktop 文件未显示在菜单中。</p>
+<h2 id="Hidden-Key"><a href="#Hidden-Key" class="headerlink" title="Hidden Key"></a>Hidden Key</h2><p>当 .desktop 文件的 Hidden 键设置为 true 时，<strong>必须忽略</strong> .desktop 文件。当多个目录中存在多个同名的 .desktop 文件时，则必须仅考虑最重要的(优先级最高的) .desktop 文件中的Hidden值：如果将其设置为 true，则<strong>必须忽略</strong>其他目录中所有同名的 .desktop 文件。</p>
+<h2 id="OnlyShowIn-and-NotShowIn-Keys"><a href="#OnlyShowIn-and-NotShowIn-Keys" class="headerlink" title="OnlyShowIn and NotShowIn Keys"></a>OnlyShowIn and NotShowIn Keys</h2><p>OnlyShowIn 条目可能包含一个字符串列表，用于标识<strong>必须自动启动</strong>此应用程序的桌面环境，所有其他桌面环境<strong>不得自动启动</strong>此应用程序。</p>
+<p>NotShowIn 条目可能包含一个字符串列表，用于标识<strong>不得自动启动</strong>此应用程序的桌面环境，所有其他桌面环境<strong>必须自动启动</strong>此应用程序。</p>
+<p>这些键中只有一个（OnlyShowIn 或 NotShowIn）可能出现在单个 .desktop 文件中。</p>
+<h2 id="TryExec-Key"><a href="#TryExec-Key" class="headerlink" title="TryExec Key"></a>TryExec Key</h2><p>如果 TryExec 的值与已安装的可执行程序不匹配，则<strong>不得自动启动</strong>具有非空 TryExec 字段的 .desktop 文件。TryExec 字段的值可以是绝对路径或不带任何路径组件的可执行文件的名称。如果指定的可执行文件的名称没有任何路径组件，则搜索 $PATH 环境以查找匹配的可执行程序。</p>
+<h2 id="实施说明"><a href="#实施说明" class="headerlink" title="实施说明"></a>实施说明</h2><p>如果应用程序通过在系统范围的自动启动目录中安装 .desktop 文件来自动启动，则个人用户可以通过在其个人自动启动目录中（优先级更高）放置一个同名的 .desktop 文件来禁用该应用程序的自动启动，该目录中 . desktop 文件需要包含 Hidden&#x3D;true。</p>
+<h1 id="安装后自动启动应用程序"><a href="#安装后自动启动应用程序" class="headerlink" title="安装后自动启动应用程序"></a>安装后自动启动应用程序</h1><p>当桌面环境安装新介质时，该介质可能包含一份建议启动应用程序的自动启动文件或建议打开位于介质上的特定文件的自动打开文件。</p>
+<h2 id="自动启动文件"><a href="#自动启动文件" class="headerlink" title="自动启动文件"></a>自动启动文件</h2><p>安装新媒体时，应按优先顺序检查媒体的根目录中是否有以下自动启动文件：.autorun、autorun、autorun.sh 仅应考虑存在的第一个文件。</p>
+<p>桌面环境可以根据用户、系统管理员或供应商设置的策略完全忽略自动启动文件。</p>
+<p>桌面环境必须在自动启动应用程序之前提示用户进行确认。</p>
+<p>当检测到自动启动文件并且用户已确认其执行时，必须将当前工作目录 (CWD) 设置为介质的根目录来执行自动启动文件。</p>
+<h2 id="自动打开文件"><a href="#自动打开文件" class="headerlink" title="自动打开文件"></a>自动打开文件</h2><p>当安装了新媒体并且 </p>
+<p>a) 媒体不包含自动启动文件</p>
+<p>或 </p>
+<p>b) 忽略自动启动文件的策略生效时，</p>
+<p>应按优先顺序检查媒体的根目录中是否有以下自动打开文件：.autoopen , autoopen。只应考虑存在的第一个文件。</p>
+<p>桌面环境可以根据用户、系统管理员或供应商设置的策略完全忽略 Autoopen 文件。</p>
+<p>Autoopen 文件<strong>必须</strong>包含指向介质上包含的不可执行文件的单个相对路径。如果文件包含换行符或回车符，则<strong>必须</strong>忽略换行符或回车符本身以及后面的所有字符。</p>
+<p>相对路径<strong>不得包含</strong>引用父目录 (..&#x2F;) 的路径组件</p>
+<p>相对路径<strong>不得指向</strong>可执行文件。</p>
+<p>桌面环境<strong>必须验证</strong>相对路径指向实际位于媒体上的文件，考虑到任何符号或其他链接，并且必须忽略指向媒体本身之外的文件位置的任何相对路径。</p>
+<p>如果相对路径指向可执行文件，则桌面环境<strong>不得执行</strong>该文件。</p>
+<p>桌面环境<strong>必须</strong>在打开文件之前<strong>提示</strong>用户进行确认。</p>
+<p>当检测到 Autoopen 文件并且用户确认应该打开 Autoopen 文件中指示的文件时，<strong>必须</strong>在用户通常首选的应用程序中(默认应用程序)打开 Autoopen 文件中指示的文件，<strong>除非</strong>用户另有指示。</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/AutoStart/">#AutoStart</a>
+            
+              <a class="tag" href="/tags/%E6%A0%87%E5%87%86/">#标准</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2023/048c94961b.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">XDG Base Directory Specification(XDG 基本目录规范)</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2023/04c817baa.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">journalctl-查看日志</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2023/0489b0afa0.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%8B%E7%BB%8D"><span class="toc-text">介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E6%9C%9F%E9%97%B4%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F"><span class="toc-text">启动期间自动启动应用程序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E7%9B%AE%E5%BD%95"><span class="toc-text">自动启动目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F-desktop-%E6%96%87%E4%BB%B6"><span class="toc-text">应用程序 .desktop 文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Hidden-Key"><span class="toc-text">Hidden Key</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#OnlyShowIn-and-NotShowIn-Keys"><span class="toc-text">OnlyShowIn and NotShowIn Keys</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TryExec-Key"><span class="toc-text">TryExec Key</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%96%BD%E8%AF%B4%E6%98%8E"><span class="toc-text">实施说明</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%90%8E%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F"><span class="toc-text">安装后自动启动应用程序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E6%96%87%E4%BB%B6"><span class="toc-text">自动启动文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E6%89%93%E5%BC%80%E6%96%87%E4%BB%B6"><span class="toc-text">自动打开文件</span></a></li></ol></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

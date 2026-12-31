@@ -1,0 +1,789 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>gitc：终端里的 Git 工作台 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="gitc 是一个用 Go 编写的终端交互式 Git 客户端。在任意仓库目录执行 gitc ，就会进入一个全屏工作台：左边管理项目、分支和提交信息，右边查看提交图、文件变更、diff 和命令日志。它只依赖系统自带的 git ，单文件二进制，启动快，键盘和鼠标都能完成全部常用操作…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2026/126d1a4a53.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gitc：终端里的 Git 工作台 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="gitc 是一个用 Go 编写的终端交互式 Git 客户端。在任意仓库目录执行 gitc ，就会进入一个全屏工作台：左边管理项目、分支和提交信息，右边查看提交图、文件变更、diff 和命令日志。它只依赖系统自带的 git ，单文件二进制，启动快，键盘和鼠标都能完成全部常用操作…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2026/126d1a4a53.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:26">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">gitc：终端里的 Git 工作台</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2026-12-30T16:45:00.000Z">2026-12-30</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>4588 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>14 分钟阅读</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/git/">#git</a>
+        
+          <a class="tag" href="/tags/%E7%BB%88%E7%AB%AF/">#终端</a>
+        
+          <a class="tag" href="/tags/Go/">#Go</a>
+        
+          <a class="tag" href="/tags/Bubble-Tea/">#Bubble Tea</a>
+        
+          <a class="tag" href="/tags/TUI/">#TUI</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81gitc-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">一、gitc 是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E4%B8%BB%E8%A6%81%E5%8A%9F%E8%83%BD%E4%B8%8E%E7%89%B9%E7%82%B9"><span class="toc-text">二、主要功能与特点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%8D%95%E4%BA%8C%E8%BF%9B%E5%88%B6%EF%BC%8C%E5%90%AF%E5%8A%A8%E5%BF%AB%EF%BC%8C%E4%BE%9D%E8%B5%96%E5%B0%91"><span class="toc-text">1. 单二进制，启动快，依赖少</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%8F%90%E4%BA%A4%E5%9B%BE%E3%80%81%E5%88%86%E6%94%AF%E7%9D%80%E8%89%B2%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%B1%95%E7%A4%BA"><span class="toc-text">2. 提交图、分支着色与信息展示</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%A1%B9%E7%9B%AE%E4%B8%8E-worktree-%E5%B7%A5%E4%BD%9C%E5%8C%BA"><span class="toc-text">3. 项目与 worktree 工作区</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E8%BF%9C%E7%A8%8B%E4%BB%93%E5%BA%93%E7%9B%B4%E8%BF%9E%EF%BC%88SSH%EF%BC%89"><span class="toc-text">4. 远程仓库直连（SSH）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%96%87%E4%BB%B6%E5%8F%98%E6%9B%B4%E4%B8%8E%E6%8F%90%E4%BA%A4%E6%93%8D%E4%BD%9C"><span class="toc-text">5. 文件变更与提交操作</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E5%91%BD%E4%BB%A4%E9%80%8F%E4%BC%A0%E4%B8%8E%E5%91%BD%E4%BB%A4%E6%97%A5%E5%BF%97"><span class="toc-text">6. 命令透传与命令日志</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-%E9%94%AE%E7%9B%98%E4%BC%98%E5%85%88%EF%BC%8C%E9%BC%A0%E6%A0%87%E4%B9%9F%E9%A1%BA%E6%89%8B"><span class="toc-text">7. 键盘优先，鼠标也顺手</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-diff-%E8%AF%A6%E6%83%85%E9%A1%B5%E7%9A%84%E6%96%87%E6%9C%AC%E9%80%89%E4%B8%AD%E4%B8%8E%E5%A4%8D%E5%88%B6"><span class="toc-text">8. diff 详情页的文本选中与复制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-%E4%B8%BB%E9%A2%98%E4%B8%8E%E5%A4%96%E8%A7%82"><span class="toc-text">9. 主题与外观</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-%E5%AE%89%E5%85%A8%E4%B8%8E%E5%8F%AF%E9%9D%A0%E6%80%A7"><span class="toc-text">10. 安全与可靠性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E8%A3%85%E4%B8%8E%E5%90%AF%E5%8A%A8"><span class="toc-text">三、安装与启动</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85"><span class="toc-text">1. 一键安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BD%BF%E7%94%A8-Release-%E5%AE%89%E8%A3%85%E5%8C%85"><span class="toc-text">2. 使用 Release 安装包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E4%BD%BF%E7%94%A8-Go-%E5%AE%89%E8%A3%85%E6%88%96%E6%9C%AC%E5%9C%B0%E6%9E%84%E5%BB%BA"><span class="toc-text">3. 使用 Go 安装或本地构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E7%94%A8%E5%90%AF%E5%8A%A8%E5%8F%82%E6%95%B0"><span class="toc-text">4. 常用启动参数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E7%95%8C%E9%9D%A2%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-text">四、界面与使用方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%83%E5%8C%BA%E5%B8%83%E5%B1%80"><span class="toc-text">1. 七区布局</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE"><span class="toc-text">2. 常用快捷键</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%B8%B8%E7%94%A8%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A4%BA%E4%BE%8B"><span class="toc-text">3. 常用工作流示例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E5%AE%9E%E7%8E%B0%E5%89%96%E6%9E%90"><span class="toc-text">五、实现剖析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%8A%80%E6%9C%AF%E6%A0%88%E4%B8%8E%E6%A8%A1%E5%9D%97%E5%88%92%E5%88%86"><span class="toc-text">1. 技术栈与模块划分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%B6%88%E6%81%AF%E6%B5%81%E4%B8%8E%E5%BC%82%E6%AD%A5%E6%A8%A1%E5%9E%8B"><span class="toc-text">2. 消息流与异步模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%B5%81%E5%BC%8F%E6%8F%90%E4%BA%A4%E5%8E%86%E5%8F%B2%E4%B8%8E%E6%8F%90%E4%BA%A4%E5%9B%BE"><span class="toc-text">3. 流式提交历史与提交图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-Git-%E5%B0%81%E8%A3%85%E4%B8%8E%E5%AE%89%E5%85%A8%E6%80%A7"><span class="toc-text">4. Git 封装与安全性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E7%BB%88%E7%AB%AF-UI-%E7%9A%84%E7%BB%86%E8%8A%82%E5%A4%84%E7%90%86"><span class="toc-text">5. 终端 UI 的细节处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E6%B5%8B%E8%AF%95%E4%B8%8E-CI"><span class="toc-text">6. 测试与 CI</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E9%80%82%E5%90%88%E8%B0%81%E4%BD%BF%E7%94%A8"><span class="toc-text">六、适合谁使用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E7%9B%B8%E5%85%B3%E9%93%BE%E6%8E%A5"><span class="toc-text">七、相关链接</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><p><code>gitc</code> 是一个用 Go 编写的终端交互式 Git 客户端。在任意仓库目录执行 <code>gitc</code>，就会进入一个全屏工作台：左边管理项目、分支和提交信息，右边查看提交图、文件变更、diff 和命令日志。它只依赖系统自带的 <code>git</code>，单文件二进制，启动快，键盘和鼠标都能完成全部常用操作。</p>
+<p>这篇文章从界面、功能、使用方式、实现原理和工程取舍几个方面，完整介绍一下 gitc。</p>
+<span id="more"></span>
+
+<h2 id="一、gitc-是什么"><a href="#一、gitc-是什么" class="headerlink" title="一、gitc 是什么"></a>一、gitc 是什么</h2><p>很多人日常用 Git 的方式，是在命令行里敲 <code>git status</code>、<code>git log</code>、<code>git diff</code>，再用 <code>git add -p</code>、<code>git rebase</code>、<code>git push</code> 等命令组合完成操作。命令行足够灵活，但查看提交图、浏览多文件改动、挑选 hunk、临时切分支或者查看某次提交的完整信息时，来回敲命令并不直观。</p>
+<p>gitc 想做的事情，是把这些高频操作收拢到一个类似 lazygit 的全屏工作台里：</p>
+<ul>
+<li>提交历史以提交图和徽标的形式展示；</li>
+<li>文件变更、diff 和提交信息同屏可见；</li>
+<li>暂存、提交、推送、合并、rebase、cherry-pick、revert、stash 等操作都有对应的上下文菜单和快捷键；</li>
+<li>所有耗时操作异步执行，界面不阻塞；</li>
+<li>危险操作二次确认，终端输出和凭据经过脱敏与净化。</li>
+</ul>
+<p>一句话概括：<strong>把 Git 的常用操作放进一个信息密度高、响应快、键盘优先但也顺手支持鼠标的终端界面里。</strong></p>
+<p><img loading="lazy" decoding="async" src="/images/gitc/gitc-main.png" alt="gitc 主界面"></p>
+<p>上面的主界面展示了 gitc 的核心布局：左上角是项目和 worktree 树，左侧是本地分支、远程分支和 tag，右侧是带提交图的提交列表，下方是工作区文件与内容详情，底部固定显示操作提示和状态信息。</p>
+<p>下面的动图演示了提交右键菜单、行内搜索、提交详情页以及复制提示等交互：</p>
+<p><img loading="lazy" decoding="async" src="/images/gitc/gitc-demo.gif" alt="gitc 交互演示"></p>
+<h2 id="二、主要功能与特点"><a href="#二、主要功能与特点" class="headerlink" title="二、主要功能与特点"></a>二、主要功能与特点</h2><h3 id="1-单二进制，启动快，依赖少"><a href="#1-单二进制，启动快，依赖少" class="headerlink" title="1. 单二进制，启动快，依赖少"></a>1. 单二进制，启动快，依赖少</h3><p>gitc 用 Go 编写，编译后是一个独立可执行文件。运行时唯一的外部依赖是系统里的 <code>git</code>（&gt;&#x3D; 2.20），不需要 Node、Python、数据库或常驻服务。</p>
+<ul>
+<li>1 万提交规模的仓库，首帧通常能在 50ms 内出现；</li>
+<li>5 万提交的提交图布局约 20ms，单帧渲染在 1ms 级别；</li>
+<li>发布产物会经过 UPX 压缩，体积大约 3MB 左右。</li>
+</ul>
+<h3 id="2-提交图、分支着色与信息展示"><a href="#2-提交图、分支着色与信息展示" class="headerlink" title="2. 提交图、分支着色与信息展示"></a>2. 提交图、分支着色与信息展示</h3><ul>
+<li>提交按提交时间排序，多 lane 图展示分支合并关系；</li>
+<li>分支颜色按最近提交时间稳定分配，本地分支与同名远程分支共享同一套颜色；</li>
+<li>提交行上显示本地分支、远程分支、HEAD、tag 等徽标，同名本地与远端分支合并显示为 <code>master|origin</code> 这样的形式；</li>
+<li>默认 20 色配色针对深色和浅色终端分别设计，保证对比度；在 8&#x2F;16 色、256 色终端下也显式提供三档色彩，避免自动量化出现黑色或看不清的文字；</li>
+<li>提交详情、文件 diff 和提交信息支持滚动查看，详情页底部提示始终贴在屏幕最底行，不会留下未使用的空白行。</li>
+</ul>
+<h3 id="3-项目与-worktree-工作区"><a href="#3-项目与-worktree-工作区" class="headerlink" title="3. 项目与 worktree 工作区"></a>3. 项目与 worktree 工作区</h3><ul>
+<li>一个工作区可以管理多个 Git 项目，项目列表来自仓库中的 <code>.gitc-workspace</code> 配置；</li>
+<li>同一个仓库的 worktree 以树形结构展示，可以切换、新建、锁定、清理失效记录，或者直接在文件管理器中打开；</li>
+<li>worktree 路径失效时会主动提示并允许清理；</li>
+<li>在非 Git 目录启动时，可以回退到上次使用的项目，同时避免把子目录误判为仓库根目录。</li>
+</ul>
+<h3 id="4-远程仓库直连（SSH）"><a href="#4-远程仓库直连（SSH）" class="headerlink" title="4. 远程仓库直连（SSH）"></a>4. 远程仓库直连（SSH）</h3><p>gitc 支持直接操作远端仓库，而不需要先在本地 clone：</p>
+<ul>
+<li>在项目区菜单或命令面板里选择“添加远程项目（SSH）”，输入 <code>user@host</code> 即可连接；</li>
+<li>优先使用本机 SSH 密钥 &#x2F; ssh-agent 免密登录，失败时弹出密码输入框，密码只保存在当前进程内存中，不落盘、不进入日志；</li>
+<li>连接成功后可以像本地一样浏览远端目录并选择仓库，所有 Git 操作都通过 <code>ssh</code> 在远端执行；</li>
+<li>支持 Linux&#x2F;macOS 与 Windows 远端，Windows 远端需要安装 Git for Windows；</li>
+<li>也可以直接在命令行用 <code>gitc -C git@example.com:/srv/repo</code> 打开远程仓库。</li>
+</ul>
+<h3 id="5-文件变更与提交操作"><a href="#5-文件变更与提交操作" class="headerlink" title="5. 文件变更与提交操作"></a>5. 文件变更与提交操作</h3><ul>
+<li>未提交变更按文件树展示，支持单文件、目录、全部暂存&#x2F;取消暂存、丢弃改动，以及加入 <code>.gitignore</code>；</li>
+<li>支持 hunk 级暂存与切换；</li>
+<li>支持提交、amend、多行提交信息编辑；</li>
+<li>支持多选连续提交后 squash，并自动汇总所有选中提交的完整信息；</li>
+<li>支持 checkout、新建分支、打 tag、cherry-pick、revert、reset（soft&#x2F;mixed&#x2F;hard）、stash、fetch、pull、push 等常用操作；</li>
+<li>分支合并、当前分支 rebase 到所选分支等操作都有独立入口；</li>
+<li>冲突状态下可以继续或中止 merge&#x2F;rebase。</li>
+</ul>
+<h3 id="6-命令透传与命令日志"><a href="#6-命令透传与命令日志" class="headerlink" title="6. 命令透传与命令日志"></a>6. 命令透传与命令日志</h3><ul>
+<li>按 <code>:</code> 可以输入任意 Git 子命令，界面会自动带上 <code>git </code> 前缀，适合执行界面没有专门入口的高级命令；</li>
+<li>按 <code>L</code> 查看命令日志：每次操作的原始命令、执行状态、成功&#x2F;失败结果都被记录下来，方便排查问题；</li>
+<li>支持用 <code>/</code> 行内搜索提交 hash &#x2F; 提交信息，按 Enter 可搜索完整历史。</li>
+</ul>
+<h3 id="7-键盘优先，鼠标也顺手"><a href="#7-键盘优先，鼠标也顺手" class="headerlink" title="7. 键盘优先，鼠标也顺手"></a>7. 键盘优先，鼠标也顺手</h3><p>gitc 最初就是按“纯键盘可完成所有操作”的目标设计的，同时为鼠标提供了完整支持：</p>
+<ul>
+<li>七个区域可以用 <code>Tab</code> &#x2F; <code>Shift+Tab</code> &#x2F; 方向键切换，也可以用 <code>Alt+方向键</code> 按空间位置切换；</li>
+<li>每个区域都有上下文菜单，既可以按 <code>b</code> 打开，也可以在标题、分支、提交、文件上右键打开；</li>
+<li>列表项支持悬停高亮、单击、右键、滚轮；</li>
+<li>拖动布局分隔线可以调整区域大小，双击分隔线复位，命令面板里也有“调整布局”的键盘操作；</li>
+<li>菜单、目录选择器、提交信息编辑器、详情页和确认框都支持鼠标点击。</li>
+</ul>
+<h3 id="8-diff-详情页的文本选中与复制"><a href="#8-diff-详情页的文本选中与复制" class="headerlink" title="8. diff 详情页的文本选中与复制"></a>8. diff 详情页的文本选中与复制</h3><p>在提交详情或单个文件 diff 的全屏详情页里，gitc 实现了终端内自己的文本选择与复制：</p>
+<ul>
+<li><strong>鼠标拖动选择</strong>：左键按下并拖动，支持跨行、反向拖动、宽字符整字吸附，拖到内容区上下边缘会自动滚动；松开后自动复制选中内容并提示“已复制: …”。</li>
+<li><strong>鼠标双击选词&#x2F;选句</strong>：双击某个位置会选中所在独立单词或中文语句片段并自动复制，随后保持选择模式，可继续扩展；双击空白处会回落为整行。</li>
+<li><strong>键盘选择</strong>：按 <code>v</code> 从屏幕中间行的第一个字符进入字符级选择模式，方向键移动、<code>Shift+方向键</code> 扩展、<code>Ctrl+←/→</code> 横向逐字扩展，<code>Ctrl+C</code> 复制，<code>Esc</code> 取消或返回。</li>
+<li>复制内容会去掉 ANSI 颜色控制符，保留原始缩进和换行；选区在详情页中持续高亮显示。</li>
+</ul>
+<h3 id="9-主题与外观"><a href="#9-主题与外观" class="headerlink" title="9. 主题与外观"></a>9. 主题与外观</h3><ul>
+<li>内置 7 套主题：<code>default</code>、<code>light</code>、<code>ocean</code>、<code>forest</code>、<code>fire</code>、<code>rose</code>、<code>high-contrast</code>；</li>
+<li>支持通过配置自定义语义色和 lane 颜色；</li>
+<li>所有主题的正文和语义色在深浅底色上都按对比度校验；</li>
+<li>悬停背景、选中背景等细节针对 TrueColor &#x2F; ANSI256 &#x2F; ANSI16 三档分别计算，避免不同终端下颜色差异过大。</li>
+</ul>
+<h3 id="10-安全与可靠性"><a href="#10-安全与可靠性" class="headerlink" title="10. 安全与可靠性"></a>10. 安全与可靠性</h3><ul>
+<li>删除分支、丢弃改动、<code>reset --hard</code>、stash drop 等破坏性操作必须二次确认；</li>
+<li>所有 Git 输出和外部文本在进入界面前经过 <code>internal/sanitize</code> 清洗，避免控制字符污染终端；</li>
+<li>日志和错误信息中的凭据会自动脱敏；</li>
+<li>所有 Git 调用都接受 <code>context</code>，支持取消，界面不会被慢操作阻塞；</li>
+<li>外部 Git 变化每 3 秒自动检测刷新，worktree 列表约 15 秒刷新一次；</li>
+<li>应用内更新检查与自更新支持版本徽标和 <code>--update</code> 命令。</li>
+</ul>
+<h2 id="三、安装与启动"><a href="#三、安装与启动" class="headerlink" title="三、安装与启动"></a>三、安装与启动</h2><h3 id="1-一键安装"><a href="#1-一键安装" class="headerlink" title="1. 一键安装"></a>1. 一键安装</h3><p>Linux &#x2F; macOS：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl <span class="attr">-fsSL</span> https://ssk-wh.github.io/gitc/install | bash</span><br></pre></td></tr></table></figure>
+
+<p>Windows（PowerShell）：</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">irm</span> https://ssk<span class="literal">-wh</span>.github.io/gitc/install.ps1 | <span class="built_in">iex</span></span><br></pre></td></tr></table></figure>
+
+<p>安装脚本会从 GitHub Releases 下载对应平台的安装包，校验 SHA256 并写入 PATH。默认只直连 GitHub，不经过第三方镜像。</p>
+<h3 id="2-使用-Release-安装包"><a href="#2-使用-Release-安装包" class="headerlink" title="2. 使用 Release 安装包"></a>2. 使用 Release 安装包</h3><ul>
+<li>Windows：<code>gitc-&#123;version&#125;-windows-&#123;amd64,arm64&#125;.exe</code>，双击安装，内置 gitc 并写入用户 PATH；</li>
+<li>Linux：<code>gitc-&#123;version&#125;-linux-&#123;amd64,arm64&#125;.deb</code>，用 <code>sudo dpkg -i</code> 安装；</li>
+<li>macOS：<code>gitc-&#123;version&#125;-darwin-&#123;amd64,arm64&#125;.pkg</code>，双击安装到 <code>/usr/local/bin</code>。</li>
+</ul>
+<h3 id="3-使用-Go-安装或本地构建"><a href="#3-使用-Go-安装或本地构建" class="headerlink" title="3. 使用 Go 安装或本地构建"></a>3. 使用 Go 安装或本地构建</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">go install github.com/ssk-wh/gitc@latest</span><br></pre></td></tr></table></figure>
+
+<p>或者本地构建：</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">build/build.ps1</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">build/build.sh</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常用启动参数"><a href="#4-常用启动参数" class="headerlink" title="4. 常用启动参数"></a>4. 常用启动参数</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> /path/to/repo</span><br><span class="line">gitc</span><br><span class="line"></span><br><span class="line">gitc <span class="attr">-C</span> /path/to/repo        <span class="comment"># 指定仓库路径</span></span><br><span class="line">gitc <span class="attr">--lang</span> zh               <span class="comment"># 中文界面</span></span><br><span class="line">gitc <span class="attr">--lang</span> en               <span class="comment"># 英文界面</span></span><br><span class="line">gitc <span class="attr">--theme</span> ocean           <span class="comment"># 指定主题</span></span><br><span class="line">gitc <span class="attr">--update</span>                <span class="comment"># 检查并更新到最新版本</span></span><br><span class="line">gitc <span class="attr">--check</span>                 <span class="comment"># headless 输出仓库摘要后退出</span></span><br><span class="line">gitc <span class="attr">--version</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="四、界面与使用方式"><a href="#四、界面与使用方式" class="headerlink" title="四、界面与使用方式"></a>四、界面与使用方式</h2><h3 id="1-七区布局"><a href="#1-七区布局" class="headerlink" title="1. 七区布局"></a>1. 七区布局</h3><p>gitc 采用类似 lazygit 的全屏工作台布局：</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>项目</td>
+<td>管理多项目、worktree、添加本地或远程项目</td>
+</tr>
+<tr>
+<td>分支</td>
+<td>本地分支、远程分支、tag、stash，以及分支操作</td>
+</tr>
+<tr>
+<td>提交信息</td>
+<td>显示当前提交的完整信息和统计</td>
+</tr>
+<tr>
+<td>提交</td>
+<td>提交图、分支&#x2F;tag 徽标、搜索与筛选</td>
+</tr>
+<tr>
+<td>工作区文件</td>
+<td>未提交变更、目录树、暂存与丢弃</td>
+</tr>
+<tr>
+<td>内容</td>
+<td>当前文件 diff、hunk、提交详情等</td>
+</tr>
+<tr>
+<td>命令日志</td>
+<td>操作历史、原始命令与执行输出</td>
+</tr>
+</tbody></table>
+<p>当前焦点区域使用强调色边框，右下角显示 <code>x of y</code> 计数，底部状态栏显示仓库、分支、同步状态、操作提示和轮换使用技巧。</p>
+<h3 id="2-常用快捷键"><a href="#2-常用快捷键" class="headerlink" title="2. 常用快捷键"></a>2. 常用快捷键</h3><table>
+<thead>
+<tr>
+<th>按键</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>↑</code> &#x2F; <code>↓</code></td>
+<td>当前区域选择或滚动</td>
+</tr>
+<tr>
+<td><code>PgUp</code> &#x2F; <code>PgDn</code>、<code>Ctrl+U</code> &#x2F; <code>Ctrl+D</code></td>
+<td>翻页</td>
+</tr>
+<tr>
+<td><code>Home</code> &#x2F; <code>End</code>、<code>g</code> &#x2F; <code>G</code></td>
+<td>跳到首尾</td>
+</tr>
+<tr>
+<td><code>Tab</code> &#x2F; <code>Shift+Tab</code> &#x2F; <code>←</code> <code>→</code></td>
+<td>在七个区域之间循环</td>
+</tr>
+<tr>
+<td><code>Alt+方向键</code></td>
+<td>按空间位置切换区域</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>检出分支 &#x2F; 打开提交详情 &#x2F; 聚焦内容</td>
+</tr>
+<tr>
+<td><code>Space</code></td>
+<td>文件区暂存或取消暂存；目录展开&#x2F;折叠</td>
+</tr>
+<tr>
+<td><code>Ctrl+P</code></td>
+<td>打开命令面板，搜索并执行所有操作</td>
+</tr>
+<tr>
+<td><code>c</code> &#x2F; <code>A</code></td>
+<td>提交 &#x2F; amend；多行提交信息用 <code>Ctrl+S</code> 提交</td>
+</tr>
+<tr>
+<td><code>a</code> &#x2F; <code>u</code></td>
+<td>全部暂存 &#x2F; 全部取消暂存</td>
+</tr>
+<tr>
+<td><code>p</code> &#x2F; <code>P</code></td>
+<td>pull &#x2F; push</td>
+</tr>
+<tr>
+<td><code>f</code> &#x2F; <code>F</code></td>
+<td>fetch &#x2F; fetch –prune</td>
+</tr>
+<tr>
+<td><code>z</code> &#x2F; <code>Z</code></td>
+<td>stash &#x2F; 跳到 stash 分组</td>
+</tr>
+<tr>
+<td><code>C</code> &#x2F; <code>V</code> &#x2F; <code>X</code></td>
+<td>cherry-pick &#x2F; revert &#x2F; reset</td>
+</tr>
+<tr>
+<td><code>m</code> &#x2F; <code>B</code></td>
+<td>合并 &#x2F; rebase 到当前分支</td>
+</tr>
+<tr>
+<td><code>d</code> &#x2F; <code>r</code> &#x2F; <code>n</code></td>
+<td>删除 &#x2F; 重命名 &#x2F; 新建分支</td>
+</tr>
+<tr>
+<td><code>t</code> &#x2F; <code>y</code></td>
+<td>打 tag &#x2F; 复制 SHA 与提交信息</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>按分支筛选提交视图</td>
+</tr>
+<tr>
+<td><code>b</code> 或鼠标右键</td>
+<td>打开当前区域上下文菜单</td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>行内搜索，Enter 搜索完整历史</td>
+</tr>
+<tr>
+<td><code>:</code></td>
+<td>运行任意 git 命令</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>切换主题</td>
+</tr>
+<tr>
+<td><code>F5</code> &#x2F; <code>R</code> &#x2F; <code>L</code> &#x2F; <code>?</code></td>
+<td>刷新 &#x2F; 命令日志 &#x2F; 帮助</td>
+</tr>
+<tr>
+<td><code>Esc</code> &#x2F; 右键双击 &#x2F; 鼠标侧键</td>
+<td>从详情页返回</td>
+</tr>
+</tbody></table>
+<h3 id="3-常用工作流示例"><a href="#3-常用工作流示例" class="headerlink" title="3. 常用工作流示例"></a>3. 常用工作流示例</h3><p><strong>日常提交</strong></p>
+<ol>
+<li>在左侧切到“工作区文件”；</li>
+<li>用 <code>Space</code> 或 <code>a</code> 暂存需要提交的文件；</li>
+<li>按 <code>c</code> 输入多行提交信息，<code>Ctrl+S</code> 提交；</li>
+<li>按 <code>P</code> 推送，必要时按 <code>p</code> 拉取远端更新。</li>
+</ol>
+<p><strong>查看并复制 diff 片段</strong></p>
+<ol>
+<li>在提交区按 <code>Enter</code> 打开提交详情，或双击某个文件打开文件 diff；</li>
+<li>鼠标拖动选择一段内容，松开即自动复制；</li>
+<li>双击某个单词或中文语句可直接选中并自动复制；</li>
+<li>也可以按 <code>v</code> 进入键盘选择模式，用 <code>↑</code>&#x2F;<code>↓</code> 移动、<code>Shift+方向键</code> 或 <code>Ctrl+←/→</code> 扩展选区，<code>Ctrl+C</code> 复制，<code>Esc</code> 逐级返回。</li>
+</ol>
+<p><strong>合并多次提交</strong></p>
+<ol>
+<li>在提交区按 <code>Ctrl+↑/↓</code> 或 <code>Shift+↑/↓</code> 扩展选择多个连续提交；</li>
+<li>按 <code>b</code> 打开菜单选择 squash；</li>
+<li>编辑器会收集选中提交的完整信息，确认后生成一个合并后的提交。</li>
+</ol>
+<p><strong>打开远程仓库</strong></p>
+<ol>
+<li>在项目区按 <code>b</code>，选择“添加远程项目（SSH）”；</li>
+<li>输入 <code>user@host</code>，完成认证后浏览远端目录并选择仓库；</li>
+<li>之后的提交图、文件、diff 和 push&#x2F;pull 操作都在远端执行。</li>
+</ol>
+<h2 id="五、实现剖析"><a href="#五、实现剖析" class="headerlink" title="五、实现剖析"></a>五、实现剖析</h2><h3 id="1-技术栈与模块划分"><a href="#1-技术栈与模块划分" class="headerlink" title="1. 技术栈与模块划分"></a>1. 技术栈与模块划分</h3><p>gitc 使用 Go + Bubble Tea 实现，核心依赖非常克制：</p>
+<ul>
+<li><a href="https://github.com/charmbracelet/bubbletea" target="_blank" rel="noopener noreferrer">Bubble Tea</a>：基于 Elm 架构的终端应用框架，负责事件循环、消息分发和终端渲染；</li>
+<li><a href="https://github.com/charmbracelet/lipgloss" target="_blank" rel="noopener noreferrer">lipgloss</a>：终端样式与颜色渲染，支持 TrueColor &#x2F; ANSI256 &#x2F; ANSI16 三档输出；</li>
+<li><code>bubbles</code>：复用输入框、多行 textarea、viewport 等基础组件；</li>
+<li><code>x/ansi</code> 与 <code>displaywidth</code>：处理宽字符、emoji 和 ANSI 转义序列的宽度与截断。</li>
+</ul>
+<p>项目按职责拆分为多个内部包：</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>main.go</code></td>
+<td>程序入口与命令行参数解析</td>
+</tr>
+<tr>
+<td><code>cmd/gitc-setup/</code></td>
+<td>Windows 安装器与引导程序</td>
+</tr>
+<tr>
+<td><code>internal/ui/</code></td>
+<td>Bubble Tea Model &#x2F; Update &#x2F; View、上下文菜单、主题、布局、详情页选择等</td>
+</tr>
+<tr>
+<td><code>internal/git/</code></td>
+<td>Git 命令封装、远程 SSH、进度回调、工作区与补丁操作</td>
+</tr>
+<tr>
+<td><code>internal/graph/</code></td>
+<td>纯算法提交图布局</td>
+</tr>
+<tr>
+<td><code>internal/config/</code></td>
+<td>配置文件读写</td>
+</tr>
+<tr>
+<td><code>internal/workspace/</code></td>
+<td>多项目和工作区状态持久化</td>
+</tr>
+<tr>
+<td><code>internal/stats/</code></td>
+<td>仓库统计信息</td>
+</tr>
+<tr>
+<td><code>internal/sanitize/</code></td>
+<td>外部文本与终端控制字符净化</td>
+</tr>
+<tr>
+<td><code>internal/i18n/</code></td>
+<td>中英文文案</td>
+</tr>
+<tr>
+<td><code>internal/platform/</code></td>
+<td>文件管理器打开、目录选择等平台适配</td>
+</tr>
+<tr>
+<td><code>internal/clipboard/</code></td>
+<td>系统剪贴板适配</td>
+</tr>
+<tr>
+<td><code>internal/update/</code></td>
+<td>版本检查与自更新</td>
+</tr>
+</tbody></table>
+<p>依赖方向保持单向：<code>ui</code> 依赖领域包，领域包不反向依赖 <code>ui</code>；<code>internal/git</code> 只调用系统 <code>git</code> 命令，不引入 CGO。</p>
+<h3 id="2-消息流与异步模型"><a href="#2-消息流与异步模型" class="headerlink" title="2. 消息流与异步模型"></a>2. 消息流与异步模型</h3><p>gitc 的界面遵循 Bubble Tea 的 MVU（Model-Update-View）模式：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">按键 / 鼠标 / 定时器 / 外部消息</span><br><span class="line">        │</span><br><span class="line">        ▼</span><br><span class="line">   App.update(msg) ──► 状态变更，返回 tea.Cmd</span><br><span class="line">        │                     │</span><br><span class="line">        │                     ▼</span><br><span class="line">        │              异步执行 git/文件/剪贴板操作</span><br><span class="line">        │                     │</span><br><span class="line">        │                     ▼</span><br><span class="line">        │              发送 xxxMsg 回到 update</span><br><span class="line">        ▼</span><br><span class="line">   App.View() ──► finalizeView 裁剪到终端尺寸并输出</span><br></pre></td></tr></table></figure>
+
+<p>例如执行一次 fetch，<code>Update</code> 只负责构造并返回一个 <code>tea.Cmd</code>，真正的 Git 命令在后台 goroutine 中运行，完成后通过消息回到主循环刷新界面。所有 Git 调用都带 <code>context.Context</code>，用户按 <code>Esc</code> 可以取消进行中的操作。</p>
+<h3 id="3-流式提交历史与提交图"><a href="#3-流式提交历史与提交图" class="headerlink" title="3. 流式提交历史与提交图"></a>3. 流式提交历史与提交图</h3><p><code>internal/git</code> 并没有一次性把全部 <code>git log</code> 加载完，而是启动一个按提交时间排序的 <code>git log</code> 进程，流式读取提交记录：</p>
+<ul>
+<li>先到的一批提交（约 200 条）立即渲染；</li>
+<li>后续提交不断到达，增量计算图布局并刷新；</li>
+<li><code>internal/graph</code> 使用 O(n·lane) 的增量布局算法，支持分叉、合并、跨 lane 连接和颜色继承；</li>
+<li>分支颜色不是随机分配的：它按每个分支最新提交时间排序后从 20 色调色板中分配，再通过多源 BFS 将最近分支的颜色传播给提交祖先。</li>
+</ul>
+<p>这样即使仓库有几万条提交，第一次打开也只需要等待首屏数据，而不是完整历史加载完成。</p>
+<h3 id="4-Git-封装与安全性"><a href="#4-Git-封装与安全性" class="headerlink" title="4. Git 封装与安全性"></a>4. Git 封装与安全性</h3><p><code>internal/git</code> 封装了本地仓库和远程仓库两套执行路径：</p>
+<ul>
+<li>本地命令统一走 <code>exec.CommandContext</code>，路径参数使用 <code>:(literal)</code> 形式防止特殊字符被 Git pathspec 解释；</li>
+<li>远程命令通过系统 <code>ssh</code> 执行，兼容 Linux&#x2F;macOS&#x2F;Windows 远端；</li>
+<li>变更类操作加互斥控制，避免并发操作引发 <code>index.lock</code> 冲突；</li>
+<li>删除分支、丢弃改动、<code>reset --hard</code> 等操作在 UI 层强制弹出确认框；</li>
+<li>所有外部文本进入视图前由 <code>internal/sanitize</code> 清洗，避免 ANSI 控制序列或换行注入破坏整个终端画面；</li>
+<li>日志和错误输出会过滤密码、Token 等敏感内容。</li>
+</ul>
+<h3 id="5-终端-UI-的细节处理"><a href="#5-终端-UI-的细节处理" class="headerlink" title="5. 终端 UI 的细节处理"></a>5. 终端 UI 的细节处理</h3><p>终端应用看上去简单，实际有很多容易踩坑的细节，gitc 在这些地方做了专门处理：</p>
+<p><strong>屏幕尺寸与布局</strong></p>
+<ul>
+<li><code>finalizeView</code> 强制把每一行补齐到终端宽度、把总行数补齐到终端高度，避免上一帧内容残留；</li>
+<li>主界面使用终端完整高度，底部状态栏固定显示在最后一行；</li>
+<li>悬浮菜单、弹窗、详情页都按当前终端宽高计算可视区域，并支持滚动条。</li>
+</ul>
+<p><strong>宽字符与 ANSI 处理</strong></p>
+<ul>
+<li>中英文混排、emoji 会增加显示宽度，gitc 用统一的显示宽度工具计算列宽，避免边框错位和自动折行；</li>
+<li>文本截断使用 <code>ansi.Truncate</code> &#x2F; <code>ansi.Cut</code>，保证不会把 ANSI 颜色序列切坏；</li>
+<li>详情页选区按显示列映射到字符，宽字符整字吸附，复制时去掉 ANSI 只保留纯文本。</li>
+</ul>
+<p><strong>颜色系统</strong></p>
+<ul>
+<li>主题定义使用语义令牌（前景、弱化、强调、成功、警告、错误、边框、选区等）；</li>
+<li>分支 lane 色和悬停背景在 TrueColor 下使用原色，在 ANSI256 下用 CIELAB 最近色匹配，在 ANSI16 下深色终端只用亮色、浅色终端只用常规色，并且显式排除黑色，防止低色深终端出现“黑字看不见”的问题。</li>
+</ul>
+<h3 id="6-测试与-CI"><a href="#6-测试与-CI" class="headerlink" title="6. 测试与 CI"></a>6. 测试与 CI</h3><p>项目对质量的要求体现在测试和流水线上：</p>
+<ul>
+<li><code>internal/git</code> 的测试会创建真实的临时 Git 仓库，覆盖分支、提交、补丁、stash、远端等操作；</li>
+<li><code>internal/ui</code> 使用可替换的 <code>git.Service</code> 假实现驱动完整的 Update&#x2F;View 流程，覆盖界面状态、鼠标点击、键盘操作、菜单与弹窗；</li>
+<li>有专门的“纯键盘覆盖测试”，用 <code>tea.KeyMsg</code> 驱动核心工作流，确保鼠标不是唯一入口；</li>
+<li>详情页文本选择有独立的坐标、宽字符、自动滚动、双击、键盘选择、<code>Ctrl+C</code> 复制测试；</li>
+<li>CI 在 Ubuntu、Windows、macOS（固定 <code>macos-15</code> runner）上运行 <code>go vet</code> 和 <code>go test</code>，Ubuntu 额外运行 <code>-race</code>；</li>
+<li>Release 流程先跑测试，再构建 Linux deb、Windows 自包含 exe、macOS pkg（amd64 + arm64）并上传 Release。</li>
+</ul>
+<h2 id="六、适合谁使用"><a href="#六、适合谁使用" class="headerlink" title="六、适合谁使用"></a>六、适合谁使用</h2><p>如果你有以下需求，gitc 会比较合适：</p>
+<ul>
+<li>日常在终端里工作，希望比纯命令行更直观地查看提交图、diff 和分支状态；</li>
+<li>需要同时管理多个仓库、多个 worktree，或者经常通过 SSH 操作远端仓库；</li>
+<li>喜欢键盘操作，但偶尔也希望能用鼠标点菜单、拖分隔线、选中复制；</li>
+<li>对启动速度、内存占用和单文件分发有要求，不想安装 Electron 或庞大的 GUI 客户端；</li>
+<li>希望在提交关键操作前有确认保护，而不是一条命令直接改历史。</li>
+</ul>
+<h2 id="七、相关链接"><a href="#七、相关链接" class="headerlink" title="七、相关链接"></a>七、相关链接</h2><ul>
+<li>源码仓库：<a href="https://github.com/ssk-wh/gitc" target="_blank" rel="noopener noreferrer">github.com&#x2F;ssk-wh&#x2F;gitc</a></li>
+<li>发布版本：<a href="https://github.com/ssk-wh/gitc/releases" target="_blank" rel="noopener noreferrer">github.com&#x2F;ssk-wh&#x2F;gitc&#x2F;releases</a></li>
+<li>项目官网：<a href="https://ssk-wh.github.io/gitc/" target="_blank" rel="noopener noreferrer">ssk-wh.github.io&#x2F;gitc</a></li>
+<li>中文官网：<a href="https://ssk-wh.github.io/gitc/zh/" target="_blank" rel="noopener noreferrer">ssk-wh.github.io&#x2F;gitc&#x2F;zh</a></li>
+</ul>
+<p>如果 gitc 对你有帮助，欢迎去仓库点个 Star，或者提交 Issue 和使用建议。</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/git/">#git</a>
+            
+              <a class="tag" href="/tags/%E7%BB%88%E7%AB%AF/">#终端</a>
+            
+              <a class="tag" href="/tags/Go/">#Go</a>
+            
+              <a class="tag" href="/tags/Bubble-Tea/">#Bubble Tea</a>
+            
+              <a class="tag" href="/tags/TUI/">#TUI</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            <span class="post-nav-item is-empty"></span>
+            
+            <a class="post-nav-item next" href="/2026/11067bfe5e.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">一款轻量的面向 Markdown 的阅读器</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2026/126d1a4a53.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81gitc-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">一、gitc 是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E4%B8%BB%E8%A6%81%E5%8A%9F%E8%83%BD%E4%B8%8E%E7%89%B9%E7%82%B9"><span class="toc-text">二、主要功能与特点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%8D%95%E4%BA%8C%E8%BF%9B%E5%88%B6%EF%BC%8C%E5%90%AF%E5%8A%A8%E5%BF%AB%EF%BC%8C%E4%BE%9D%E8%B5%96%E5%B0%91"><span class="toc-text">1. 单二进制，启动快，依赖少</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%8F%90%E4%BA%A4%E5%9B%BE%E3%80%81%E5%88%86%E6%94%AF%E7%9D%80%E8%89%B2%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%B1%95%E7%A4%BA"><span class="toc-text">2. 提交图、分支着色与信息展示</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%A1%B9%E7%9B%AE%E4%B8%8E-worktree-%E5%B7%A5%E4%BD%9C%E5%8C%BA"><span class="toc-text">3. 项目与 worktree 工作区</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E8%BF%9C%E7%A8%8B%E4%BB%93%E5%BA%93%E7%9B%B4%E8%BF%9E%EF%BC%88SSH%EF%BC%89"><span class="toc-text">4. 远程仓库直连（SSH）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%96%87%E4%BB%B6%E5%8F%98%E6%9B%B4%E4%B8%8E%E6%8F%90%E4%BA%A4%E6%93%8D%E4%BD%9C"><span class="toc-text">5. 文件变更与提交操作</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E5%91%BD%E4%BB%A4%E9%80%8F%E4%BC%A0%E4%B8%8E%E5%91%BD%E4%BB%A4%E6%97%A5%E5%BF%97"><span class="toc-text">6. 命令透传与命令日志</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-%E9%94%AE%E7%9B%98%E4%BC%98%E5%85%88%EF%BC%8C%E9%BC%A0%E6%A0%87%E4%B9%9F%E9%A1%BA%E6%89%8B"><span class="toc-text">7. 键盘优先，鼠标也顺手</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-diff-%E8%AF%A6%E6%83%85%E9%A1%B5%E7%9A%84%E6%96%87%E6%9C%AC%E9%80%89%E4%B8%AD%E4%B8%8E%E5%A4%8D%E5%88%B6"><span class="toc-text">8. diff 详情页的文本选中与复制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-%E4%B8%BB%E9%A2%98%E4%B8%8E%E5%A4%96%E8%A7%82"><span class="toc-text">9. 主题与外观</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-%E5%AE%89%E5%85%A8%E4%B8%8E%E5%8F%AF%E9%9D%A0%E6%80%A7"><span class="toc-text">10. 安全与可靠性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E8%A3%85%E4%B8%8E%E5%90%AF%E5%8A%A8"><span class="toc-text">三、安装与启动</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85"><span class="toc-text">1. 一键安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BD%BF%E7%94%A8-Release-%E5%AE%89%E8%A3%85%E5%8C%85"><span class="toc-text">2. 使用 Release 安装包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E4%BD%BF%E7%94%A8-Go-%E5%AE%89%E8%A3%85%E6%88%96%E6%9C%AC%E5%9C%B0%E6%9E%84%E5%BB%BA"><span class="toc-text">3. 使用 Go 安装或本地构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E7%94%A8%E5%90%AF%E5%8A%A8%E5%8F%82%E6%95%B0"><span class="toc-text">4. 常用启动参数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E7%95%8C%E9%9D%A2%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-text">四、界面与使用方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%83%E5%8C%BA%E5%B8%83%E5%B1%80"><span class="toc-text">1. 七区布局</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE"><span class="toc-text">2. 常用快捷键</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%B8%B8%E7%94%A8%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A4%BA%E4%BE%8B"><span class="toc-text">3. 常用工作流示例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E5%AE%9E%E7%8E%B0%E5%89%96%E6%9E%90"><span class="toc-text">五、实现剖析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%8A%80%E6%9C%AF%E6%A0%88%E4%B8%8E%E6%A8%A1%E5%9D%97%E5%88%92%E5%88%86"><span class="toc-text">1. 技术栈与模块划分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%B6%88%E6%81%AF%E6%B5%81%E4%B8%8E%E5%BC%82%E6%AD%A5%E6%A8%A1%E5%9E%8B"><span class="toc-text">2. 消息流与异步模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%B5%81%E5%BC%8F%E6%8F%90%E4%BA%A4%E5%8E%86%E5%8F%B2%E4%B8%8E%E6%8F%90%E4%BA%A4%E5%9B%BE"><span class="toc-text">3. 流式提交历史与提交图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-Git-%E5%B0%81%E8%A3%85%E4%B8%8E%E5%AE%89%E5%85%A8%E6%80%A7"><span class="toc-text">4. Git 封装与安全性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E7%BB%88%E7%AB%AF-UI-%E7%9A%84%E7%BB%86%E8%8A%82%E5%A4%84%E7%90%86"><span class="toc-text">5. 终端 UI 的细节处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E6%B5%8B%E8%AF%95%E4%B8%8E-CI"><span class="toc-text">6. 测试与 CI</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E9%80%82%E5%90%88%E8%B0%81%E4%BD%BF%E7%94%A8"><span class="toc-text">六、适合谁使用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E7%9B%B8%E5%85%B3%E9%93%BE%E6%8E%A5"><span class="toc-text">七、相关链接</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

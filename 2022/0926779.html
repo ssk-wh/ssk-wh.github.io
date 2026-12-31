@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>智能指针-QWeakPointer · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="QWeakPointer 先介绍QWeakPointer，是因为QPointer和QSharedPointer的实现都依赖于QWeakPointer">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2022/0926779.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="智能指针-QWeakPointer · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="QWeakPointer 先介绍QWeakPointer，是因为QPointer和QSharedPointer的实现都依赖于QWeakPointer">
+  <meta property="og:url" content="https://ssk-wh.github.io/2022/0926779.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:206">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/C/">C++</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">智能指针-QWeakPointer</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2022-09-14T00:00:00.000Z">2022-09-14</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>1149 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>3 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2023-07-19</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/Qt/">#Qt</a>
+        
+          <a class="tag" href="/tags/%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/">#智能指针</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#QWeakPointer"><span class="toc-text">QWeakPointer</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">构造函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%90%E6%9E%84%E5%87%BD%E6%95%B0"><span class="toc-text">析构函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E9%99%A4%E5%BE%AA%E7%8E%AF%E5%BC%95%E7%94%A8"><span class="toc-text">解除循环引用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E8%B5%8F%E6%9E%90"><span class="toc-text">源码赏析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><h1 id="QWeakPointer"><a href="#QWeakPointer" class="headerlink" title="QWeakPointer"></a>QWeakPointer</h1><p>先介绍QWeakPointer，是因为QPointer和QSharedPointer的实现都依赖于QWeakPointer</p>
+<span id="more"></span>
+
+<h2 id="作用"><a href="#作用" class="headerlink" title="作用"></a>作用</h2><p><strong>1、为QPointer和QSharedPointer提供了弱引用计数的功能.</strong><br><strong>2、解除循环引用</strong></p>
+<p>QWeakPointer 类持有对共享指针的弱引用。<br>QWeakPointer 是对 C++ 中指针的自动弱引用。<strong>它不能用于直接取消引用指针，但可以用于验证指针是否已在另一个上下文中被删除</strong>。<br>QWeakPointer 对象<strong>只能通过 QSharedPointer 的赋值来创建</strong>(因为没有重载operator*和-&gt;)。<br>需要注意的是，QWeakPointer 没有提供自动转换操作符来防止错误发生。即使 QWeakPointer 跟踪一个指针，它本身也不应该被认为是一个指针，因为它不能保证指向的对象保持有效。<br>因此，要访问 QWeakPointer 正在跟踪的指针，您必须首先将其提升为 QSharedPointer 并验证结果对象是否为空。 QSharedPointer 保证对象不被删除，所以如果你得到一个非空对象，你可以使用指针。有关示例，请参见 QWeakPointer::toStrongRef()。<br>QWeakPointer 还提供了 QWeakPointer::data() 方法，该方法返回跟踪的指针而不确保它保持有效。如果您可以通过外部方式保证对象不会被删除（或者如果您只需要指针值）那你就可以使用它。友情提示：使用 toStrongRef() 创建 QSharedPointer 的成本较高。</p>
+<h2 id="构造函数"><a href="#构造函数" class="headerlink" title="构造函数"></a>构造函数</h2><p>观察QWeakPointer的构造函数部分，处于public部分的构造函数有如下几个，可以看出都是不允许带参构造或者参数并不是我们期望的指针类型.(所以，QWeakPointer从设计上就不是直接提供给我们使用的)</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 无参构造</span></span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">()</span> Q_DECL_NOTHROW : d(nullptr), value(nullptr) &#123;</span> &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 拷贝构造,弱引用计数+1</span></span><br><span class="line"><span class="built_in">QWeakPointer</span>(<span class="type">const</span> QWeakPointer &amp;other) Q_DECL_NOTHROW : <span class="built_in">d</span>(other.d), <span class="built_in">value</span>(other.value)</span><br><span class="line">    &#123; <span class="keyword">if</span> (d) d-&gt;weakref.<span class="built_in">ref</span>(); &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 拷贝构造,弱引用计数+1</span></span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(<span class="type">const</span> QSharedPointer&lt;T&gt; &amp;o)</span> : d(o.d), value(o.data())</span></span><br><span class="line"><span class="function">    &#123;</span> <span class="keyword">if</span> (d) d-&gt;weakref.<span class="built_in">ref</span>();&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(<span class="type">const</span> QWeakPointer&lt;X&gt; &amp;o)</span> : d(nullptr), value(nullptr)</span></span><br><span class="line"><span class="function">    &#123;</span> *<span class="keyword">this</span> = o; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(<span class="type">const</span> QSharedPointer&lt;X&gt; &amp;o)</span> : d(nullptr), value(nullptr)</span></span><br><span class="line"><span class="function">    &#123;</span> *<span class="keyword">this</span> = o; &#125;</span><br></pre></td></tr></table></figure>
+
+<p>唯一的可用的构造函数处于private部分，好处是这里添加了两个友元类型QPointer和QSharedPointer，关于友元我们应该不用多做介绍(我是你的朋友，你的就是我的，但你不是我的朋友，所以我的还是我的^_^)</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span>:</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> defined(Q_NO_TEMPLATE_FRIENDS)</span></span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt; <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">QSharedPointer</span>;</span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt; <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">QPointer</span>;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="function"><span class="keyword">inline</span> QWeakPointer &amp;<span class="title">assign</span><span class="params">(X *ptr)</span></span></span><br><span class="line"><span class="function">    </span>&#123; <span class="keyword">return</span> *<span class="keyword">this</span> = <span class="built_in">QWeakPointer</span>&lt;X&gt;(ptr, <span class="literal">true</span>); &#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> QT_NO_QOBJECT</span></span><br><span class="line">    <span class="comment">// 私有构造函数</span></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(X *ptr, <span class="type">bool</span>)</span> : d(ptr ? Data::getAndRef(ptr) : nullptr), value(ptr)</span></span><br><span class="line"><span class="function">    &#123;</span> &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="type">void</span> <span class="title">internalSet</span><span class="params">(Data *o, T *actual)</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (d == o) <span class="keyword">return</span>;</span><br><span class="line">        <span class="keyword">if</span> (o)</span><br><span class="line">            o-&gt;weakref.<span class="built_in">ref</span>();</span><br><span class="line">        <span class="keyword">if</span> (d &amp;&amp; !d-&gt;weakref.<span class="built_in">deref</span>())</span><br><span class="line">            <span class="keyword">delete</span> d;</span><br><span class="line">        d = o;</span><br><span class="line">        value = actual;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 唯二的成员变量</span></span><br><span class="line">    Data *d;</span><br><span class="line">    T *value;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>QWeakPointer的数据成员只有两个，分别用于在私有构造函数中，ptr为模板参数类型的指针，d&#x3D;ptr ? Data::getAndRef(ptr) : nullptr;</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> QtSharedPointer::ExternalRefCountData Data;</span><br></pre></td></tr></table></figure>
+
+<p>看下ExternalRefCountData的定义，从名字大概看出来这是一个关于引用计数的结构，用于保存引用计数相关的数据。<br>注意下这里的weakref和strongref都是QBasicAtomicInt类型的，关于<strong>QAtom系列</strong>的几个类，有时间会单独列一章。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">    <span class="keyword">struct</span> <span class="title class_">ExternalRefCountData</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function"><span class="keyword">typedef</span> <span class="title">void</span> <span class="params">(*DestroyerFn)</span><span class="params">(ExternalRefCountData *)</span></span>;</span><br><span class="line">        QBasicAtomicInt weakref;</span><br><span class="line">        QBasicAtomicInt strongref;</span><br><span class="line">        DestroyerFn destroyer;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">inline</span> <span class="title">ExternalRefCountData</span><span class="params">(DestroyerFn d)</span></span></span><br><span class="line"><span class="function">            : destroyer(d)</span></span><br><span class="line"><span class="function">        &#123;</span></span><br><span class="line">            strongref.<span class="built_in">store</span>(<span class="number">1</span>);</span><br><span class="line">            weakref.<span class="built_in">store</span>(<span class="number">1</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="function"><span class="keyword">inline</span> <span class="title">ExternalRefCountData</span><span class="params">(Qt::Initialization)</span> </span>&#123; &#125;</span><br><span class="line">        ~<span class="built_in">ExternalRefCountData</span>() &#123; <span class="built_in">Q_ASSERT</span>(!weakref.<span class="built_in">load</span>()); <span class="built_in">Q_ASSERT</span>(strongref.<span class="built_in">load</span>() &lt;= <span class="number">0</span>); &#125;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="type">void</span> <span class="title">destroy</span><span class="params">()</span> </span>&#123; <span class="built_in">destroyer</span>(<span class="keyword">this</span>); &#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> QT_NO_QOBJECT</span></span><br><span class="line">        <span class="function">Q_CORE_EXPORT <span class="type">static</span> ExternalRefCountData *<span class="title">getAndRef</span><span class="params">(<span class="type">const</span> QObject *)</span></span>;</span><br><span class="line">        <span class="function">Q_CORE_EXPORT <span class="type">void</span> <span class="title">setQObjectShared</span><span class="params">(<span class="type">const</span> QObject *, <span class="type">bool</span> enable)</span></span>;</span><br><span class="line">        <span class="function">Q_CORE_EXPORT <span class="type">void</span> <span class="title">checkQObjectShared</span><span class="params">(<span class="type">const</span> QObject *)</span></span>;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line">        <span class="function"><span class="keyword">inline</span> <span class="type">void</span> <span class="title">checkQObjectShared</span><span class="params">(...)</span> </span>&#123; &#125;</span><br><span class="line">        <span class="function"><span class="keyword">inline</span> <span class="type">void</span> <span class="title">setQObjectShared</span><span class="params">(...)</span> </span>&#123; &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">inline</span> <span class="type">void</span> <span class="keyword">operator</span> <span class="keyword">delete</span>(<span class="type">void</span> *ptr) &#123; ::<span class="keyword">operator</span> <span class="keyword">delete</span>(ptr); &#125;</span><br><span class="line">        <span class="keyword">inline</span> <span class="type">void</span> <span class="keyword">operator</span> <span class="keyword">delete</span>(<span class="type">void</span> *, <span class="type">void</span> *) &#123; &#125;</span><br><span class="line">    &#125;;</span><br></pre></td></tr></table></figure>
+
+<p>QWeakPointer的带参构造函数是私有的，引用计数结构体使用getAndRef方法获取，value保存ptr。getAndRef只接受QObject*作为参数，因此就限制了QWeakPointer私有构造时，传入的指针类型必须为QObject.<br>从下面的代码我们不难发现QObjectPrivate中保存了一个ExternalRefCountData的指针，此指针存在时，引用计数+1。不存在时，创建一个新的指针，并赋值引用计数(强引用为-1,弱引用为2,这个数字回头再说)后，返回此指针。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">QtSharedPointer::ExternalRefCountData *QtSharedPointer::ExternalRefCountData::<span class="built_in">getAndRef</span>(<span class="type">const</span> QObject *obj)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">Q_ASSERT</span>(obj);</span><br><span class="line">    QObjectPrivate *d = QObjectPrivate::<span class="built_in">get</span>(<span class="keyword">const_cast</span>&lt;QObject *&gt;(obj));</span><br><span class="line">    <span class="built_in">Q_ASSERT_X</span>(!d-&gt;wasDeleted, <span class="string">&quot;QWeakPointer&quot;</span>, <span class="string">&quot;Detected QWeakPointer creation in a QObject being deleted&quot;</span>);</span><br><span class="line"></span><br><span class="line">    ExternalRefCountData *that = d-&gt;sharedRefcount.<span class="built_in">load</span>();</span><br><span class="line">    <span class="keyword">if</span> (that) &#123;</span><br><span class="line">        that-&gt;weakref.<span class="built_in">ref</span>();</span><br><span class="line">        <span class="keyword">return</span> that;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// we can create the refcount data because it doesn&#x27;t exist</span></span><br><span class="line">    ExternalRefCountData *x = <span class="keyword">new</span> <span class="built_in">ExternalRefCountData</span>(Qt::Uninitialized);</span><br><span class="line">    x-&gt;strongref.<span class="built_in">store</span>(<span class="number">-1</span>);</span><br><span class="line">    x-&gt;weakref.<span class="built_in">store</span>(<span class="number">2</span>);  <span class="comment">// the QWeakPointer that called us plus the QObject itself</span></span><br><span class="line">    <span class="keyword">if</span> (!d-&gt;sharedRefcount.<span class="built_in">testAndSetRelease</span>(<span class="number">0</span>, x)) &#123;</span><br><span class="line">        <span class="comment">// ~ExternalRefCountData has a Q_ASSERT, so we use this trick to</span></span><br><span class="line">        <span class="comment">// only execute this if Q_ASSERTs are enabled</span></span><br><span class="line">        <span class="built_in">Q_ASSERT</span>((x-&gt;weakref.<span class="built_in">store</span>(<span class="number">0</span>), <span class="literal">true</span>));</span><br><span class="line">        <span class="keyword">delete</span> x;</span><br><span class="line">        x = d-&gt;sharedRefcount.<span class="built_in">loadAcquire</span>();</span><br><span class="line">        x-&gt;weakref.<span class="built_in">ref</span>();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> x;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这个时候我们看一下QObject析构时候的处理，强引用计数置0，弱引用计数-1，如果减为0则delete掉ExternalRefCountData</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">QObject::~<span class="built_in">QObject</span>()</span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">Q_D</span>(QObject);</span><br><span class="line">    d-&gt;wasDeleted = <span class="literal">true</span>;</span><br><span class="line">    d-&gt;blockSig = <span class="number">0</span>; <span class="comment">// unblock signals so we always emit destroyed()</span></span><br><span class="line"></span><br><span class="line">    QtSharedPointer::ExternalRefCountData *sharedRefcount = d-&gt;sharedRefcount.<span class="built_in">load</span>();</span><br><span class="line">    <span class="keyword">if</span> (sharedRefcount) &#123;</span><br><span class="line">        <span class="keyword">if</span> (sharedRefcount-&gt;strongref.<span class="built_in">load</span>() &gt; <span class="number">0</span>) &#123;</span><br><span class="line">            <span class="built_in">qWarning</span>(<span class="string">&quot;QObject: shared QObject was deleted directly. The program is malformed and may crash.&quot;</span>);</span><br><span class="line">            <span class="comment">// but continue deleting, it&#x27;s too late to stop anyway</span></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// indicate to all QWeakPointers that this QObject has now been deleted</span></span><br><span class="line">        sharedRefcount-&gt;strongref.<span class="built_in">store</span>(<span class="number">0</span>);</span><br><span class="line">        <span class="keyword">if</span> (!sharedRefcount-&gt;weakref.<span class="built_in">deref</span>())</span><br><span class="line">            <span class="keyword">delete</span> sharedRefcount;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="析构函数"><a href="#析构函数" class="headerlink" title="析构函数"></a>析构函数</h2><p>弱引用计数-1，如果减为0则delete掉d ，但是不会delete掉value</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">inline</span> ~<span class="built_in">QWeakPointer</span>() &#123; <span class="keyword">if</span> (d &amp;&amp; !d-&gt;weakref.<span class="built_in">deref</span>()) <span class="keyword">delete</span> d; &#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="解除循环引用"><a href="#解除循环引用" class="headerlink" title="解除循环引用"></a>解除循环引用</h2><p>下面的例子，按照我们对智能指针的理解，在运行后Parent和Children指针均应被释放，但实际结果会告诉我们并没有</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QApplication&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QScopedPointer&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QDebug&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Children</span>;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Parent</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Parent</span>() &#123;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">Parent</span>() &#123;</span><br><span class="line">        <span class="built_in">qDebug</span>() &lt;&lt; __FUNCTION__ ;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    QSharedPointer&lt;Children&gt; ptr;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Children</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Children</span>() &#123;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">    ~<span class="built_in">Children</span>() &#123;</span><br><span class="line">        <span class="built_in">qDebug</span>() &lt;&lt; __FUNCTION__ ;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    QSharedPointer&lt;Parent&gt; ptr;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">(<span class="type">int</span> argc, <span class="type">char</span> *argv[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="function">QApplication <span class="title">a</span><span class="params">(argc, argv)</span></span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 模拟一个作用域</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function">QSharedPointer&lt;Parent&gt; <span class="title">p</span><span class="params">(<span class="keyword">new</span> Parent())</span></span>;</span><br><span class="line">        <span class="function">QSharedPointer&lt;Children&gt; <span class="title">c</span><span class="params">(<span class="keyword">new</span> Children())</span></span>;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span>(p &amp;&amp; c)&#123;</span><br><span class="line">            p-&gt;ptr = c;</span><br><span class="line">            c-&gt;ptr = p;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// 出了作用域，此时指针内容销毁，猜想一下输出内容是什么</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> a.<span class="built_in">exec</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>对上面的代码稍作改动，将Parent和Children中的成员变量指针改成QWeakPointer，此时Parent和Children均被析构</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QApplication&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QScopedPointer&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QDebug&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Children</span>;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Parent</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Parent</span>() &#123;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">Parent</span>() &#123;</span><br><span class="line">        <span class="built_in">qDebug</span>() &lt;&lt; __FUNCTION__ ;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 这里将QSharedPointer改为QWeakPointer</span></span><br><span class="line">    QWeakPointer&lt;Children&gt; ptr;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Children</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Children</span>() &#123;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">    ~<span class="built_in">Children</span>() &#123;</span><br><span class="line">        <span class="built_in">qDebug</span>() &lt;&lt; __FUNCTION__ ;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 这里将QSharedPointer改为QWeakPointer</span></span><br><span class="line">    QWeakPointer&lt;Parent&gt; ptr;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">(<span class="type">int</span> argc, <span class="type">char</span> *argv[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="function">QApplication <span class="title">a</span><span class="params">(argc, argv)</span></span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 模拟一个作用域</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function">QSharedPointer&lt;Parent&gt; <span class="title">p</span><span class="params">(<span class="keyword">new</span> Parent())</span></span>;</span><br><span class="line">        <span class="function">QSharedPointer&lt;Children&gt; <span class="title">c</span><span class="params">(<span class="keyword">new</span> Children())</span></span>;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span>(p &amp;&amp; c)&#123;</span><br><span class="line">            p-&gt;ptr = c;</span><br><span class="line">            c-&gt;ptr = p;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// 再猜测一下输出内容</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> a.<span class="built_in">exec</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>两个对象互相使用一个 QSharedPointer成员变量指向对方（你中有我，我中有你）。由于QSharedPointer是一个强引用的计数型指针，只有当引用数为0时，就会自动删除指针释放内存，但是如果循环引用，就会导致QSharedPointer指针的引用永远都不能为0，这时候就会导致内存无法释放。<br>所以QWeakPointer诞生了，它就是为了打破这种循环的。并且，在需要的时候变成QSharedPointer，在其他时候不干扰QSharedPointer的引用计数。它没有重载 * 和 -&gt; 运算符，因此不可以直接通过 QWeakPointer 访问对象，典型的用法是通过 lock() 成员函数来获得 QSharedPointer，进而使用对象。</p>
+<h2 id="源码赏析"><a href="#源码赏析" class="headerlink" title="源码赏析"></a>源码赏析</h2><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">T</span>&gt;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">QWeakPointer</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">typedef</span> T *QWeakPointer:: *RestrictedBool;</span><br><span class="line">    <span class="keyword">typedef</span> QtSharedPointer::ExternalRefCountData Data;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">typedef</span> T element_type;</span><br><span class="line">    <span class="keyword">typedef</span> T value_type;</span><br><span class="line">    <span class="keyword">typedef</span> value_type *pointer;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="type">const</span> value_type *const_pointer;</span><br><span class="line">    <span class="keyword">typedef</span> value_type &amp;reference;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="type">const</span> value_type &amp;const_reference;</span><br><span class="line">    <span class="keyword">typedef</span> qptrdiff difference_type;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">isNull</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW </span>&#123; <span class="keyword">return</span> d == <span class="literal">nullptr</span> || d-&gt;strongref.<span class="built_in">load</span>() == <span class="number">0</span> || value == <span class="literal">nullptr</span>; &#125;</span><br><span class="line">    <span class="function"><span class="keyword">operator</span> <span class="title">RestrictedBool</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW </span>&#123; <span class="keyword">return</span> <span class="built_in">isNull</span>() ? <span class="literal">nullptr</span> : &amp;QWeakPointer::value; &#125;</span><br><span class="line">    <span class="type">bool</span> <span class="keyword">operator</span> !() <span class="type">const</span> Q_DECL_NOTHROW &#123; <span class="keyword">return</span> <span class="built_in">isNull</span>(); &#125;</span><br><span class="line">    <span class="function">T *<span class="title">data</span><span class="params">()</span> <span class="type">const</span> Q_DECL_NOTHROW </span>&#123; <span class="keyword">return</span> d == <span class="literal">nullptr</span> || d-&gt;strongref.<span class="built_in">load</span>() == <span class="number">0</span> ? <span class="literal">nullptr</span> : value; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">()</span> Q_DECL_NOTHROW : d(nullptr), value(nullptr) &#123;</span> &#125;</span><br><span class="line">    <span class="keyword">inline</span> ~<span class="built_in">QWeakPointer</span>() &#123; <span class="keyword">if</span> (d &amp;&amp; !d-&gt;weakref.<span class="built_in">deref</span>()) <span class="keyword">delete</span> d; &#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> QT_NO_QOBJECT</span></span><br><span class="line">    <span class="comment">// special constructor that is enabled only if X derives from QObject</span></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> QT_DEPRECATED_SINCE(5, 0)</span></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="function">QT_DEPRECATED <span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(X *ptr)</span> : d(ptr ? Data::getAndRef(ptr) : nullptr), value(ptr)</span></span><br><span class="line"><span class="function">    &#123;</span> &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> QT_DEPRECATED_SINCE(5, 0)</span></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    QT_DEPRECATED <span class="keyword">inline</span> QWeakPointer &amp;<span class="keyword">operator</span>=(X *ptr)</span><br><span class="line">    &#123; <span class="keyword">return</span> *<span class="keyword">this</span> = <span class="built_in">QWeakPointer</span>(ptr); &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">QWeakPointer</span>(<span class="type">const</span> QWeakPointer &amp;other) Q_DECL_NOTHROW : <span class="built_in">d</span>(other.d), <span class="built_in">value</span>(other.value)</span><br><span class="line">    &#123; <span class="keyword">if</span> (d) d-&gt;weakref.<span class="built_in">ref</span>(); &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">ifdef</span> Q_COMPILER_RVALUE_REFS</span></span><br><span class="line">    <span class="built_in">QWeakPointer</span>(QWeakPointer &amp;&amp;other) Q_DECL_NOTHROW</span><br><span class="line">        : <span class="built_in">d</span>(other.d), <span class="built_in">value</span>(other.value)</span><br><span class="line">    &#123;</span><br><span class="line">        other.d = <span class="literal">nullptr</span>;</span><br><span class="line">        other.value = <span class="literal">nullptr</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    QWeakPointer &amp;<span class="keyword">operator</span>=(QWeakPointer &amp;&amp;other) Q_DECL_NOTHROW</span><br><span class="line">    &#123; QWeakPointer <span class="built_in">moved</span>(std::<span class="built_in">move</span>(other)); <span class="built_in">swap</span>(moved); <span class="keyword">return</span> *<span class="keyword">this</span>; &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line">    QWeakPointer &amp;<span class="keyword">operator</span>=(<span class="type">const</span> QWeakPointer &amp;other) Q_DECL_NOTHROW</span><br><span class="line">    &#123;</span><br><span class="line">        QWeakPointer <span class="built_in">copy</span>(other);</span><br><span class="line">        <span class="built_in">swap</span>(copy);</span><br><span class="line">        <span class="keyword">return</span> *<span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">swap</span><span class="params">(QWeakPointer &amp;other)</span> Q_DECL_NOTHROW</span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="built_in">qSwap</span>(<span class="keyword">this</span>-&gt;d, other.d);</span><br><span class="line">        <span class="built_in">qSwap</span>(<span class="keyword">this</span>-&gt;value, other.value);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(<span class="type">const</span> QSharedPointer&lt;T&gt; &amp;o)</span> : d(o.d), value(o.data())</span></span><br><span class="line"><span class="function">    &#123;</span> <span class="keyword">if</span> (d) d-&gt;weakref.<span class="built_in">ref</span>();&#125;</span><br><span class="line">    <span class="keyword">inline</span> QWeakPointer &amp;<span class="keyword">operator</span>=(<span class="type">const</span> QSharedPointer&lt;T&gt; &amp;o)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">internalSet</span>(o.d, o.value);</span><br><span class="line">        <span class="keyword">return</span> *<span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(<span class="type">const</span> QWeakPointer&lt;X&gt; &amp;o)</span> : d(nullptr), value(nullptr)</span></span><br><span class="line"><span class="function">    &#123;</span> *<span class="keyword">this</span> = o; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="keyword">inline</span> QWeakPointer &amp;<span class="keyword">operator</span>=(<span class="type">const</span> QWeakPointer&lt;X&gt; &amp;o)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// conversion between X and T could require access to the virtual table</span></span><br><span class="line">        <span class="comment">// so force the operation to go through QSharedPointer</span></span><br><span class="line">        *<span class="keyword">this</span> = o.<span class="built_in">toStrongRef</span>();</span><br><span class="line">        <span class="keyword">return</span> *<span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="type">bool</span> <span class="keyword">operator</span>==(<span class="type">const</span> QWeakPointer&lt;X&gt; &amp;o) <span class="type">const</span> Q_DECL_NOTHROW</span><br><span class="line">    &#123; <span class="keyword">return</span> d == o.d &amp;&amp; value == <span class="keyword">static_cast</span>&lt;<span class="type">const</span> T *&gt;(o.value); &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="type">bool</span> <span class="keyword">operator</span>!=(<span class="type">const</span> QWeakPointer&lt;X&gt; &amp;o) <span class="type">const</span> Q_DECL_NOTHROW</span><br><span class="line">    &#123; <span class="keyword">return</span> !(*<span class="keyword">this</span> == o); &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(<span class="type">const</span> QSharedPointer&lt;X&gt; &amp;o)</span> : d(nullptr), value(nullptr)</span></span><br><span class="line"><span class="function">    &#123;</span> *<span class="keyword">this</span> = o; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="keyword">inline</span> QWeakPointer &amp;<span class="keyword">operator</span>=(<span class="type">const</span> QSharedPointer&lt;X&gt; &amp;o)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">QSHAREDPOINTER_VERIFY_AUTO_CAST</span>(T, X); <span class="comment">// if you get an error in this line, the cast is invalid</span></span><br><span class="line">        <span class="built_in">internalSet</span>(o.d, o.<span class="built_in">data</span>());</span><br><span class="line">        <span class="keyword">return</span> *<span class="keyword">this</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="type">bool</span> <span class="keyword">operator</span>==(<span class="type">const</span> QSharedPointer&lt;X&gt; &amp;o) <span class="type">const</span> Q_DECL_NOTHROW</span><br><span class="line">    &#123; <span class="keyword">return</span> d == o.d; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="type">bool</span> <span class="keyword">operator</span>!=(<span class="type">const</span> QSharedPointer&lt;X&gt; &amp;o) <span class="type">const</span> Q_DECL_NOTHROW</span><br><span class="line">    &#123; <span class="keyword">return</span> !(*<span class="keyword">this</span> == o); &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="type">void</span> <span class="title">clear</span><span class="params">()</span> </span>&#123; *<span class="keyword">this</span> = <span class="built_in">QWeakPointer</span>(); &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> QSharedPointer&lt;T&gt; <span class="title">toStrongRef</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> <span class="built_in">QSharedPointer</span>&lt;T&gt;(*<span class="keyword">this</span>); &#125;</span><br><span class="line">    <span class="comment">// std::weak_ptr compatibility:</span></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> QSharedPointer&lt;T&gt; <span class="title">lock</span><span class="params">()</span> <span class="type">const</span> </span>&#123; <span class="keyword">return</span> <span class="built_in">toStrongRef</span>(); &#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> defined(QWEAKPOINTER_ENABLE_ARROW)</span></span><br><span class="line">    <span class="keyword">inline</span> T *<span class="keyword">operator</span>-&gt;() <span class="type">const</span> &#123; <span class="keyword">return</span> <span class="built_in">data</span>(); &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> defined(Q_NO_TEMPLATE_FRIENDS)</span></span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line"><span class="meta">#<span class="keyword">else</span></span></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt; <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">QSharedPointer</span>;</span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt; <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">QPointer</span>;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="function"><span class="keyword">inline</span> QWeakPointer &amp;<span class="title">assign</span><span class="params">(X *ptr)</span></span></span><br><span class="line"><span class="function">    </span>&#123; <span class="keyword">return</span> *<span class="keyword">this</span> = <span class="built_in">QWeakPointer</span>&lt;X&gt;(ptr, <span class="literal">true</span>); &#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">ifndef</span> QT_NO_QOBJECT</span></span><br><span class="line">    <span class="keyword">template</span> &lt;<span class="keyword">class</span> <span class="title class_">X</span>&gt;</span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="title">QWeakPointer</span><span class="params">(X *ptr, <span class="type">bool</span>)</span> : d(ptr ? Data::getAndRef(ptr) : nullptr), value(ptr)</span></span><br><span class="line"><span class="function">    &#123;</span> &#125;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">inline</span> <span class="type">void</span> <span class="title">internalSet</span><span class="params">(Data *o, T *actual)</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (d == o) <span class="keyword">return</span>;</span><br><span class="line">        <span class="keyword">if</span> (o)</span><br><span class="line">            o-&gt;weakref.<span class="built_in">ref</span>();</span><br><span class="line">        <span class="keyword">if</span> (d &amp;&amp; !d-&gt;weakref.<span class="built_in">deref</span>())</span><br><span class="line">            <span class="keyword">delete</span> d;</span><br><span class="line">        d = o;</span><br><span class="line">        value = actual;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    Data *d;</span><br><span class="line">    T *value;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="附录"><a href="#附录" class="headerlink" title="附录"></a>附录</h2><blockquote>
+<p>本文资料为以下链接的总结，可能大量借鉴其中内容，仅做分享之用，如有侵权，告知必删。</p>
+</blockquote>
+<p><a href="https://blog.csdn.net/GG_SiMiDa/article/details/78667416" target="_blank" rel="noopener noreferrer">Qt–智能指针</a><br><a href="https://blog.csdn.net/luoyayun361/article/details/90286005" target="_blank" rel="noopener noreferrer">Qt智能指针–QWeakPointer</a><br><a href="https://doc.qt.io/qt-6/qweakpointer.html" target="_blank" rel="noopener noreferrer">QWeakPointer Class</a></p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/Qt/">#Qt</a>
+            
+              <a class="tag" href="/tags/%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/">#智能指针</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2022/1056575.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">智能指针-QPointer</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2022/098105.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">PAM模块-pam_script</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2022/0926779.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#QWeakPointer"><span class="toc-text">QWeakPointer</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">构造函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%90%E6%9E%84%E5%87%BD%E6%95%B0"><span class="toc-text">析构函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E9%99%A4%E5%BE%AA%E7%8E%AF%E5%BC%95%E7%94%A8"><span class="toc-text">解除循环引用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E8%B5%8F%E6%9E%90"><span class="toc-text">源码赏析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

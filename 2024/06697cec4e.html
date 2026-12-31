@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>Greenboot服务介绍 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="概况 Fedora 中提供了 greenboot 服务，这是一款基于 rpm-ostree 的系统上 systemd 的通用运行状况检查框架。">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2024/06697cec4e.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Greenboot服务介绍 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="概况 Fedora 中提供了 greenboot 服务，这是一款基于 rpm-ostree 的系统上 systemd 的通用运行状况检查框架。">
+  <meta property="og:url" content="https://ssk-wh.github.io/2024/06697cec4e.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:258">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Linux/">Linux</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">Greenboot服务介绍</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2024-06-18T20:19:08.000Z">2024-06-18</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>1742 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>6 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2024-06-22</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/grub/">#grub</a>
+        
+          <a class="tag" href="/tags/fedora/">#fedora</a>
+        
+          <a class="tag" href="/tags/greenboot/">#greenboot</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E5%86%B5"><span class="toc-text">概况</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8D%E8%AF%8D%E4%BB%8B%E7%BB%8D"><span class="toc-text">名词介绍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E7%9B%AE%E5%BD%95"><span class="toc-text">脚本目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#greenboot-default-health-checks"><span class="toc-text">greenboot-default-health-checks</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-systemd-%E6%9C%8D%E5%8A%A1%E8%BF%9B%E8%A1%8C%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5"><span class="toc-text">使用 systemd 服务进行健康检查</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Required-Checks"><span class="toc-text">Required Checks</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Wanted-Checks"><span class="toc-text">Wanted Checks</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE"><span class="toc-text">配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B"><span class="toc-text">流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Services-%E4%B8%80%E8%A7%88"><span class="toc-text">Services 一览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#grub2-editenv"><span class="toc-text">grub2-editenv</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><h2 id="概况"><a href="#概况" class="headerlink" title="概况"></a>概况</h2><p>Fedora 中提供了 <a href="https://github.com/fedora-iot/greenboot/tree/main" target="_blank" rel="noopener noreferrer">greenboot</a> 服务，这是一款基于 rpm-ostree 的系统上 systemd 的通用运行状况检查框架。</p>
+<span id="more"></span>
+
+<p>Greenboot 由两部分组成：</p>
+<ul>
+<li>greenboot ：检查提供的脚本，如果这些检查未通过则重新启动，如果重新启动未能解决问题则回滚到之前的部署。</li>
+<li>greenboot-default-health-checks ，由 Greenboot 维护者提供的一系列可选和策划的健康检查。</li>
+</ul>
+<h2 id="安装"><a href="#安装" class="headerlink" title="安装"></a>安装</h2><p>为了在 Fedora Silverblue、Fedora IoT 或 Fedora CoreOS 上获得完整的 Greenboot ，请使用如下命令安装</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">rpm-ostree install greenboot greenboot-default-health-checks</span><br><span class="line">systemctl reboot</span><br></pre></td></tr></table></figure>
+
+<h2 id="名词介绍"><a href="#名词介绍" class="headerlink" title="名词介绍"></a>名词介绍</h2><ul>
+<li>MOTD：指&#x2F;run&#x2F;motd.d&#x2F;boot-status，存放 greenboot 运行阶段的一些日志信息。</li>
+</ul>
+<h2 id="脚本目录"><a href="#脚本目录" class="headerlink" title="脚本目录"></a>脚本目录</h2><p>目录结构</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">/etc</span><br><span class="line">└── greenboot</span><br><span class="line">    ├── check</span><br><span class="line">    │   ├── required.d</span><br><span class="line">    │   └── wanted.d</span><br><span class="line">    ├── green.d</span><br><span class="line">    └── red.d</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>&#x2F;etc&#x2F;greenboot&#x2F;check&#x2F;required.d：此目录中的运行状态检查脚本不得失败。如果此文件夹中的任何脚本退出时出现错误代码，则启动将被声明为失败。错误消息将出现在 MOTD 和 journalctl -u greenboot-healthcheck.service 中。</li>
+<li>&#x2F;etc&#x2F;greenboot&#x2F;check&#x2F;wanted.d：此目录中的运行状态检查脚本可能失败，。此文件夹中的脚本可以退出并显示错误代码，并且启动不会被声明为失败。错误消息将出现在 MOTD 和 journalctl -u greenboot-healthcheck.service -b 中。</li>
+<li>&#x2F;etc&#x2F;greenboot&#x2F;green.d：此目录中的交叉脚本将在启动成功（绿色）后运行。</li>
+<li>&#x2F;etc&#x2F;greenboot&#x2F;red.d：此目录中的交叉脚本将在启动失败（红色）后运行。</li>
+</ul>
+<p>除非您的发行版中默认启用 greenboot，否则请通过运行 <code>systemctl enable greenboot-task-runner greenboot-healthcheck greenboot-status greenboot-loading-message greenboot-grub2-set-counter greenboot-grub2-set-success greenboot-rpm-ostree-grub2-check-fallback redboot-auto-reboot redboot-task-runner</code> 来启用它。它将在下次启动过程中自动启动并运行检查。</p>
+<p>之后当您 ssh 进入计算机时，将显示启动状态消息：<br><code>Boot Status is GREEN - Health Check SUCCESS</code><br><code>Boot Status is RED - Health Check FAILURE!</code></p>
+<h2 id="greenboot-default-health-checks"><a href="#greenboot-default-health-checks" class="headerlink" title="greenboot-default-health-checks"></a>greenboot-default-health-checks</h2><p>这些运行状况检查可在 rpm-ostree 系统中的只读目录 &#x2F;usr&#x2F;lib&#x2F;greenboot&#x2F;check 中找到。</p>
+<ul>
+<li>检查存储库 URL 是否仍可通过 DNS 解析：此脚本位于 &#x2F;usr&#x2F;lib&#x2F;greenboot&#x2F;check&#x2F;required.d&#x2F;01_repository_dns_check.sh 下，并确保对存储库 URL 的 DNS 查询仍然可用。</li>
+<li>检查更新平台是否仍然可访问：此脚本位于 &#x2F;usr&#x2F;lib&#x2F;greenboot&#x2F;check&#x2F;wanted.d&#x2F;01_update_platform_check.sh 下，并尝试连接并从 &#x2F;etc&#x2F;ostree&#x2F;remotes.d 中定义的更新平台获取 2XX 或 3XX HTTP 代码。</li>
+<li>检查当前启动是否由硬件看门狗触发：此脚本位于 &#x2F;usr&#x2F;lib&#x2F;greenboot&#x2F;check&#x2F;required.d&#x2F;02_watchdog.sh 下，用于检查当前启动是否由看门狗触发。如果是，但在一定的宽限期（默认为 24 小时，可通过 &#x2F;etc&#x2F;greenboot&#x2F;greenboot.conf 中的 GREENBOOT_WATCHDOG_GRACE_PERIOD&#x3D;number_of_hours 配置）后重新启动，Greenboot 不会将当前启动标记为红色，并且不会回滚到之前的部署。如果在宽限期内发生，此时当前启动将被标记为红色，但 Greenboot 不会回滚到之前的部署。默认情况下启用，但可以通过将 &#x2F;etc&#x2F;greenboot&#x2F;greenboot.conf 中的 GREENBOOT_WATCHDOG_CHECK_ENABLED 修改为 false 来禁用它。</li>
+</ul>
+<h2 id="使用-systemd-服务进行健康检查"><a href="#使用-systemd-服务进行健康检查" class="headerlink" title="使用 systemd 服务进行健康检查"></a>使用 systemd 服务进行健康检查</h2><p>总体启动成功是根据 boot-complete.target 来衡量的。</p>
+<h3 id="Required-Checks"><a href="#Required-Checks" class="headerlink" title="Required Checks"></a>Required Checks</h3><p>创建一个不能失败的一次性健康检查服务单元，例如 &#x2F;etc&#x2F;systemd&#x2F;system&#x2F;required-check.service 。确保它在失败时调用 redboot.target ( OnFailure&#x3D;redboot.target )。运行 <code>systemctl enable required-check </code>来启用它。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">[Unit]</span><br><span class="line">Description=Custom Required Health Check</span><br><span class="line">Before=boot-complete.target</span><br><span class="line">OnFailure=redboot.target</span><br><span class="line">OnFailureJobMode=fail</span><br><span class="line"></span><br><span class="line">[Service]</span><br><span class="line">Type=oneshot</span><br><span class="line">ExecStart=/usr/libexec/mytestsuite/required-check</span><br><span class="line"></span><br><span class="line">[Install]</span><br><span class="line">RequiredBy=boot-complete.target</span><br><span class="line">WantedBy=multi-user.target</span><br></pre></td></tr></table></figure>
+
+<h3 id="Wanted-Checks"><a href="#Wanted-Checks" class="headerlink" title="Wanted Checks"></a>Wanted Checks</h3><p>创建一个可能会失败的一次性健康检查服务单元，例如 &#x2F;etc&#x2F;systemd&#x2F;system&#x2F;wanted-check.service 。运行 <code>systemctl enable wanted-check</code> 来启用它。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">[Unit]</span><br><span class="line">Description=Custom Wanted Health Check</span><br><span class="line">Before=boot-complete.target</span><br><span class="line"></span><br><span class="line">[Service]</span><br><span class="line">Type=oneshot</span><br><span class="line">ExecStart=/usr/libexec/mytestsuite/wanted-check</span><br><span class="line"></span><br><span class="line">[Install]</span><br><span class="line">WantedBy=boot-complete.target</span><br><span class="line">WantedBy=multi-user.target</span><br></pre></td></tr></table></figure>
+
+<h2 id="配置"><a href="#配置" class="headerlink" title="配置"></a>配置</h2><p>目前，可以通过环境变量自定义以下参数。这些环境变量也可以在配置文件 &#x2F;etc&#x2F;greenboot&#x2F;greenboot.conf 中描述：</p>
+<ul>
+<li>GREENBOOT_MAX_BOOT_ATTEMPTS：在声明部署有问题并回滚到上一个部署之前尝试启动的最大次数,默认为3。</li>
+<li>GREENBOOT_WATCHDOG_CHECK_ENABLED：启用&#x2F;禁用检查当前启动是否已由硬件看门狗健康检查触发。有关健康检查的更多信息包含在子包 greenboot-default-health-checks 部分中。</li>
+<li>GREENBOOT_WATCHDOG_GRACE_PERIOD：升级后我们认为新部署导致重新启动的小时数。</li>
+</ul>
+<h2 id="流程"><a href="#流程" class="headerlink" title="流程"></a>流程</h2><ul>
+<li>greenboot-rpm-ostree-grub2-check-fallback.service 在 greenboot-healthcheck.service 之前运行，并检查 GRUB2 环境变量 boot_counter 是否为 -1。<ul>
+<li>如果为 -1，则意味着系统处于回退部署中，并将执行 <code>rpm-ostree rollback </code>返回到之前的工作部署。</li>
+<li>如果 boot_counter 不为-1，则此步骤不执行任何操作。</li>
+</ul>
+</li>
+<li>greenboot-healthcheck.service 在 systemd 的 boot-complete.target 之前运行。它启动 &#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot check ，它运行 required.d 和 wanted.d 脚本。<ul>
+<li>如果 required.d 文件夹中的任何脚本失败，则调用 redboot.target 。<ul>
+<li>它触发 redboot-task-runner.service ，从而启动 &#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot red 。这将运行 red.d 文件夹中的脚本。</li>
+<li>经过上述操作后：<ul>
+<li>greenboot-status.service 运行，创建 MOTD 指定哪些脚本失败。</li>
+<li>redboot-auto-reboot.service 已运行。它执行一系列检查以确定是否需要手动干预。如果没有，它将重新启动系统。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>如果 required.d 文件夹中的所有脚本都成功：<ul>
+<li>已达到 boot-complete.target </li>
+<li>greenboot-grub2-set-success.service 已运行。它取消设置 boot_counter GRUB 环境变量并将 boot_success GRUB 环境变量设置为 1。</li>
+<li>greenboot-task-runner.service 启动<code> /usr/libexec/greenboot/greenboot green</code> ，它运行 green.d 文件夹中的脚本，这些脚本将在成功更新后运行。</li>
+<li>greenboot-status.service 运行，创建 MOTD 并显示成功消息。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="Services-一览"><a href="#Services-一览" class="headerlink" title="Services 一览"></a>Services 一览</h2><table>
+<thead>
+<tr>
+<th><strong>服务</strong></th>
+<th><strong>作用</strong></th>
+<th><strong>其他</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>greenboot-grub2-set-counter.service</td>
+<td>greenboot-grub2-set-counter：<br>grub2-editenv - set boot_counter&#x3D;”$max_boot_attempts” <br>grub2-editenv - set boot_success&#x3D;0<br>通过命令参数或配置文件中获取最大重启次数，未指定则默认为3次</td>
+<td>配置文件：<br>&#x2F;etc&#x2F;greenboot&#x2F;greenboot.conf<br>配置项：<br>GREENBOOT_MAX_BOOT_ATTEMPTS<br>配置文件中允许通过DISABLED_HEALTHCHECKS禁用某些检查项</td>
+</tr>
+<tr>
+<td>greenboot-grub2-set-success.service</td>
+<td>grub2-editenv - set boot_success&#x3D;1<br>grub2-editenv - unset boot_counter<br></td>
+<td>After&#x3D;boot-complete.target<br>在系统启动完成后运行</td>
+</tr>
+<tr>
+<td>greenboot-healthcheck.service</td>
+<td>&#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot check<br>执行&#x2F;usr&#x2F;lib&#x2F;greenboot&#x2F;check和&#x2F;etc&#x2F;greenboot&#x2F;check目录中required.d和wanted.d的检查脚本，如果required.d中的脚本运行失败，将导致greenboot进程退出值为1(异常退出)。</td>
+<td>wanted.d中脚本失败无影响OnFailure&#x3D;redboot.target<br>失败后到达redboot.target，从而启动redboot-task-runner.service</td>
+</tr>
+<tr>
+<td>greenboot-loading-message.service</td>
+<td>&#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot-loading-message<br>只是向&#x2F;run&#x2F;motd.d&#x2F;boot-status中输出一些信息</td>
+<td>-</td>
+</tr>
+<tr>
+<td>greenboot-rpm-ostree-grub2-check-fallback.service</td>
+<td>&#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot-rpm-ostree-grub2-check-fallback</td>
+<td>rpm-ostree rollback<br>修改grub引导，第一项变为上一版本</td>
+</tr>
+<tr>
+<td>greenboot-status.service</td>
+<td>&#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot-status<br>综合其他的日志信息，统一导入到&#x2F;run&#x2F;motd.d&#x2F;boot-status</td>
+<td>服务包括：<br>greenboot-healthcheck.service<br>greenboot-task-runner.service<br>redboot-task-runner.service <br>redboot-auto-reboot.service<br>greenboot-rpm-ostree-grub2-check-fallback.service</td>
+</tr>
+<tr>
+<td>greenboot-task-runner.service</td>
+<td>&#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot green<br>执行&#x2F;usr&#x2F;lib&#x2F;greenboot&#x2F;green.d和&#x2F;etc&#x2F;greenboot&#x2F;green.d中的脚本</td>
+<td>After&#x3D;boot-complete.target在系统启动完成后运行</td>
+</tr>
+<tr>
+<td>redboot-auto-reboot.service</td>
+<td>&#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;redboot-auto-reboot<br>检查是否需要重启</td>
+<td>根据grub2-editenv list中的信息以及&#x2F;boot&#x2F;loader&#x2F;entries&#x2F;中文件数量决定当前是否重启</td>
+</tr>
+<tr>
+<td>redboot-task-runner.service</td>
+<td>&#x2F;usr&#x2F;libexec&#x2F;greenboot&#x2F;greenboot red<br>执行&#x2F;usr&#x2F;lib&#x2F;greenboot&#x2F;red.d和&#x2F;etc&#x2F;greenboot&#x2F;red.d中的脚本</td>
+<td>RequiredBy&#x3D;redboot.target<br>此服务在系统启动失败后运行</td>
+</tr>
+<tr>
+<td>redboot.target</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody></table>
+<h2 id="grub2-editenv"><a href="#grub2-editenv" class="headerlink" title="grub2-editenv"></a>grub2-editenv</h2><p>在设置 GRUB 环境的时候，用到了 grub2-editenv 命令，由 grub2-tools-minimal 提供。<br>查阅其 <a href="https://git.savannah.gnu.org/git/grub.git" target="_blank" rel="noopener noreferrer">源码</a> 可以得知，这里只是把 set 的内容写入 &#x2F;boot&#x2F;grub2&#x2F;grubenv 文件中进行保存。</p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/grub/">#grub</a>
+            
+              <a class="tag" href="/tags/fedora/">#fedora</a>
+            
+              <a class="tag" href="/tags/greenboot/">#greenboot</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2024/07eadf9fd1.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">段页式内存管理</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2024/0650acf1b8.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">systemd 目录重定向</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2024/06697cec4e.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E5%86%B5"><span class="toc-text">概况</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8D%E8%AF%8D%E4%BB%8B%E7%BB%8D"><span class="toc-text">名词介绍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E7%9B%AE%E5%BD%95"><span class="toc-text">脚本目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#greenboot-default-health-checks"><span class="toc-text">greenboot-default-health-checks</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-systemd-%E6%9C%8D%E5%8A%A1%E8%BF%9B%E8%A1%8C%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5"><span class="toc-text">使用 systemd 服务进行健康检查</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Required-Checks"><span class="toc-text">Required Checks</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Wanted-Checks"><span class="toc-text">Wanted Checks</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE"><span class="toc-text">配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B"><span class="toc-text">流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Services-%E4%B8%80%E8%A7%88"><span class="toc-text">Services 一览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#grub2-editenv"><span class="toc-text">grub2-editenv</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

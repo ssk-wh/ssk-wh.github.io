@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>精确定位进程启动时间 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="在工作中分析系统启动时间分布时，需要精确到具体的进程在何时启动已经运行了多长时间，需要精确到秒甚至毫秒。 通过ps查看精确时间 熟悉 Linux 的同学都知道可以使用 ps 命令查看进程的基本信息。 然而， ps 命令默认只能精确到分钟级别，不能满足用户对进程信息输出更精细化的需…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2023/038289.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="精确定位进程启动时间 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="在工作中分析系统启动时间分布时，需要精确到具体的进程在何时启动已经运行了多长时间，需要精确到秒甚至毫秒。 通过ps查看精确时间 熟悉 Linux 的同学都知道可以使用 ps 命令查看进程的基本信息。 然而， ps 命令默认只能精确到分钟级别，不能满足用户对进程信息输出更精细化的需…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2023/038289.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:258">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Linux/">Linux</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">精确定位进程启动时间</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2023-03-24T10:19:40.000Z">2023-03-24</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>493 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>1 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2023-04-17</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/ps/">#ps</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%80%9A%E8%BF%87ps%E6%9F%A5%E7%9C%8B%E7%B2%BE%E7%A1%AE%E6%97%B6%E9%97%B4"><span class="toc-text">通过ps查看精确时间</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8Bcmdline%E5%88%9B%E5%BB%BA%E6%97%B6%E9%97%B4"><span class="toc-text">查看cmdline创建时间</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><p>在工作中分析系统启动时间分布时，需要精确到具体的进程在何时启动已经运行了多长时间，需要精确到秒甚至毫秒。</p>
+<h1 id="通过ps查看精确时间"><a href="#通过ps查看精确时间" class="headerlink" title="通过ps查看精确时间"></a>通过ps查看精确时间</h1><p>熟悉 Linux 的同学都知道可以使用 <code>ps</code> 命令查看进程的基本信息。</p>
+<p><img loading="lazy" decoding="async" src="/2023/038289/1.png"></p>
+<p>然而，<code>ps</code> 命令默认只能精确到分钟级别，不能满足用户对进程信息输出更精细化的需求。不过，通过查看 <code>ps</code> 的 man 手册，可以发现它支持自定义输出格式，从而满足用户的需求。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">o format</span><br><span class="line">              Specify user-defined format.  Identical to <span class="attr">-o</span> and <span class="attr">--format</span>.</span><br></pre></td></tr></table></figure>
+
+
+
+<p><code>ps</code> 支持的自定义格式非常丰富，包括进程的 PID、PPID、CPU 占用率、内存占用率、启动时间、命令名称等等。虽然看起来有些复杂，但是实际上我们只需要掌握其中的几种格式即可满足大多数需求。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br><span class="line">273</span><br><span class="line">274</span><br><span class="line">275</span><br><span class="line">276</span><br><span class="line">277</span><br><span class="line">278</span><br><span class="line">279</span><br><span class="line">280</span><br><span class="line">281</span><br><span class="line">282</span><br><span class="line">283</span><br><span class="line">284</span><br><span class="line">285</span><br><span class="line">286</span><br><span class="line">287</span><br><span class="line">288</span><br><span class="line">289</span><br><span class="line">290</span><br><span class="line">291</span><br><span class="line">292</span><br><span class="line">293</span><br><span class="line">294</span><br><span class="line">295</span><br><span class="line">296</span><br><span class="line">297</span><br><span class="line">298</span><br><span class="line">299</span><br><span class="line">300</span><br><span class="line">301</span><br><span class="line">302</span><br><span class="line">303</span><br><span class="line">304</span><br><span class="line">305</span><br><span class="line">306</span><br><span class="line">307</span><br><span class="line">308</span><br><span class="line">309</span><br><span class="line">310</span><br><span class="line">311</span><br><span class="line">312</span><br><span class="line">313</span><br><span class="line">314</span><br><span class="line">315</span><br><span class="line">316</span><br><span class="line">317</span><br><span class="line">318</span><br><span class="line">319</span><br><span class="line">320</span><br><span class="line">321</span><br><span class="line">322</span><br><span class="line">323</span><br><span class="line">324</span><br><span class="line">325</span><br><span class="line">326</span><br><span class="line">327</span><br><span class="line">328</span><br><span class="line">329</span><br><span class="line">330</span><br><span class="line">331</span><br><span class="line">332</span><br><span class="line">333</span><br><span class="line">334</span><br><span class="line">335</span><br><span class="line">336</span><br><span class="line">337</span><br><span class="line">338</span><br><span class="line">339</span><br><span class="line">340</span><br><span class="line">341</span><br><span class="line">342</span><br><span class="line">343</span><br><span class="line">344</span><br><span class="line">345</span><br><span class="line">346</span><br><span class="line">347</span><br><span class="line">348</span><br><span class="line">349</span><br><span class="line">350</span><br><span class="line">351</span><br><span class="line">352</span><br><span class="line">353</span><br><span class="line">354</span><br><span class="line">355</span><br><span class="line">356</span><br><span class="line">357</span><br></pre></td><td class="code"><pre><span class="line">STANDARD FORMAT SPECIFIERS</span><br><span class="line">       Here are the different keywords that may be used to control the output format (e.g. with option <span class="attr">-o</span>) or to <span class="built_in">sort</span> the selected</span><br><span class="line">       processes with the GNU-style <span class="attr">--sort</span> option.</span><br><span class="line"></span><br><span class="line">       For example: ps <span class="attr">-eo</span> pid,user,args <span class="attr">--sort</span> user</span><br><span class="line"></span><br><span class="line">       This version of ps tries to recognize most of the keywords used <span class="keyword">in</span> other implementations of ps.</span><br><span class="line"></span><br><span class="line">       The following user-defined format specifiers may contain spaces: args, cmd, <span class="built_in">comm</span>, <span class="built_in">command</span>, fname, ucmd, ucomm,</span><br><span class="line">       lstart, bsdstart, start.</span><br><span class="line"></span><br><span class="line">       Some keywords may not be available <span class="keyword">for</span> sorting.</span><br><span class="line"></span><br><span class="line">       CODE        HEADER    DESCRIPTION</span><br><span class="line"></span><br><span class="line">       %cpu        %CPU      cpu utilization of the process <span class="keyword">in</span> <span class="string">&quot;##.#&quot;</span> format.  Currently, it is the CPU <span class="keyword">time</span> used divided by the <span class="keyword">time</span></span><br><span class="line">                             the process has been running (cputime/realtime ratio), expressed as a percentage.  It will not add up to</span><br><span class="line">                             100% unless you are lucky.  (<span class="built_in">alias</span> pcpu).</span><br><span class="line"></span><br><span class="line">       %mem        %MEM      ratio of the process<span class="string">&#x27;s resident set size  to the physical memory on the machine, expressed as a</span></span><br><span class="line"><span class="string">                             percentage.  (alias pmem).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       args        COMMAND   command with all its arguments as a string. Modifications to the arguments may be shown.  The output in</span></span><br><span class="line"><span class="string">                             this column may contain spaces.  A process marked &lt;defunct&gt; is partly dead, waiting to be fully destroyed</span></span><br><span class="line"><span class="string">                             by its parent.  Sometimes the process args will be unavailable; when this happens, ps will instead print</span></span><br><span class="line"><span class="string">                             the executable name in brackets.  (alias cmd, command).  See also the comm format keyword, the -f option,</span></span><br><span class="line"><span class="string">                             and the c option.</span></span><br><span class="line"><span class="string">                             When specified last, this column will extend to the edge of the display.  If ps can not determine display</span></span><br><span class="line"><span class="string">                             width, as when output is redirected (piped) into a file or another command, the output width is undefined</span></span><br><span class="line"><span class="string">                             (it may be 80, unlimited, determined by the TERM variable, and so on).  The COLUMNS environment variable</span></span><br><span class="line"><span class="string">                             or --cols option may be used to exactly determine the width in this case.  The w or -w option may be also</span></span><br><span class="line"><span class="string">                             be used to adjust width.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       blocked     BLOCKED   mask of the blocked signals, see signal(7).  According to the width of the field, a 32 or 64-bit mask in</span></span><br><span class="line"><span class="string">                             hexadecimal format is displayed.  (alias sig_block, sigmask).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       bsdstart    START     time the command started.  If the process was started less than 24 hours ago, the output format is</span></span><br><span class="line"><span class="string">                             &quot; HH:MM&quot;, else it is &quot; Mmm:SS&quot; (where Mmm is the three letters of the month).  See also</span></span><br><span class="line"><span class="string">                             lstart, start, start_time, and stime.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       bsdtime     TIME      accumulated cpu time, user + system.  The display format is usually &quot;MMM:SS&quot;, but can be shifted to the</span></span><br><span class="line"><span class="string">                             right if the process used more than 999 minutes of cpu time.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       c           C         processor utilization. Currently, this is the integer value of the percent usage over the lifetime of the</span></span><br><span class="line"><span class="string">                             process.  (see %cpu).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       caught      CAUGHT    mask of the caught signals, see signal(7).  According to the width of the field, a 32 or 64 bits mask in</span></span><br><span class="line"><span class="string">                             hexadecimal format is displayed.  (alias sig_catch, sigcatch).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       cgname      CGNAME    display name of control groups to which the process belongs.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       cgroup      CGROUP    display control groups to which the process belongs.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       class       CLS       scheduling class of the process.  (alias policy, cls).  Field&#x27;</span>s possible values are:</span><br><span class="line"></span><br><span class="line">                                      -   not reported</span><br><span class="line">                                      TS  SCHED_OTHER</span><br><span class="line">                                      FF  SCHED_FIFO</span><br><span class="line">                                      RR  SCHED_RR</span><br><span class="line">                                      B   SCHED_BATCH</span><br><span class="line">                                      ISO SCHED_ISO</span><br><span class="line">                                      IDL SCHED_IDLE</span><br><span class="line">                                      DLN SCHED_DEADLINE</span><br><span class="line">                                      ?   unknown value</span><br><span class="line"></span><br><span class="line">       cls         CLS       scheduling class of the process.  (<span class="built_in">alias</span> policy, cls).  Field<span class="string">&#x27;s possible values are:</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">                                      -   not reported</span></span><br><span class="line"><span class="string">                                      TS  SCHED_OTHER</span></span><br><span class="line"><span class="string">                                      FF  SCHED_FIFO</span></span><br><span class="line"><span class="string">                                      RR  SCHED_RR</span></span><br><span class="line"><span class="string">                                      B   SCHED_BATCH</span></span><br><span class="line"><span class="string">                                      ISO SCHED_ISO</span></span><br><span class="line"><span class="string">                                      IDL SCHED_IDLE</span></span><br><span class="line"><span class="string">                                      DLN SCHED_DEADLINE</span></span><br><span class="line"><span class="string">                                      ?   unknown value</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       cmd         CMD       see args.  (alias args, command).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       comm        COMMAND   command name (only the executable name).  Modifications to the command name will not be shown.  A process</span></span><br><span class="line"><span class="string">                             marked &lt;defunct&gt; is partly dead, waiting to be fully destroyed by its parent.  The output in this column</span></span><br><span class="line"><span class="string">                             may contain spaces.  (alias ucmd, ucomm).  See also the args format keyword, the -f option, and the c</span></span><br><span class="line"><span class="string">                             option.</span></span><br><span class="line"><span class="string">                             When specified last, this column will extend to the edge of the display.  If ps can not determine display</span></span><br><span class="line"><span class="string">                             width, as when output is redirected (piped) into a file or another command, the output width is undefined</span></span><br><span class="line"><span class="string">                             (it may be 80, unlimited, determined by the TERM variable, and so on).  The COLUMNS environment variable</span></span><br><span class="line"><span class="string">                             or --cols option may be used to exactly determine the width in this case.  The w or -w option may be also</span></span><br><span class="line"><span class="string">                             be used to adjust width.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       command     COMMAND   See args.  (alias args, command).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       cp          CP        per-mill (tenths of a percent) CPU usage.  (see %cpu).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       cputime     TIME      cumulative CPU time, &quot;[DD-]hh:mm:ss&quot; format.  (alias time).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       cputimes    TIME      cumulative CPU time in seconds (alias times).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       drs         DRS       data resident set size, the amount of physical memory devoted to other than executable code.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       egid        EGID      effective group ID number of the process as a decimal integer.  (alias gid).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       egroup      EGROUP    effective group ID of the process.  This will be the textual group ID, if it can be obtained and the</span></span><br><span class="line"><span class="string">                             field width permits, or a decimal representation otherwise.  (alias group).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       eip         EIP       instruction pointer.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       esp         ESP       stack pointer.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       etime       ELAPSED   elapsed time since the process was started, in the form [[DD-]hh:]mm:ss.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       etimes      ELAPSED   elapsed time since the process was started, in seconds.</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       euid        EUID      effective user ID (alias uid).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       euser       EUSER     effective user name.  This will be the textual user ID, if it can be obtained and the field width</span></span><br><span class="line"><span class="string">                             permits, or a decimal representation otherwise.  The n option can be used to force the decimal</span></span><br><span class="line"><span class="string">                             representation.  (alias uname, user).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       f           F         flags associated with the process, see the PROCESS FLAGS section.  (alias flag, flags).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       fgid        FGID      filesystem access group ID.  (alias fsgid).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       fgroup      FGROUP    filesystem access group ID.  This will be the textual group ID, if it can be obtained and the field width</span></span><br><span class="line"><span class="string">                             permits, or a decimal representation otherwise.  (alias fsgroup).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       flag        F         see f.  (alias f, flags).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       flags       F         see f.  (alias f, flag).</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">       fname       COMMAND   first 8 bytes of the base name of the process&#x27;</span>s executable file.  The output <span class="keyword">in</span> this column may contain</span><br><span class="line">                             spaces.</span><br><span class="line"></span><br><span class="line">       fuid        FUID      filesystem access user ID.  (<span class="built_in">alias</span> fsuid).</span><br><span class="line"></span><br><span class="line">       fuser       FUSER     filesystem access user ID.  This will be the textual user ID, <span class="keyword">if</span> it can be obtained and the field width</span><br><span class="line">                             permits, or a decimal representation otherwise.</span><br><span class="line"></span><br><span class="line">       gid         GID       see egid.  (<span class="built_in">alias</span> egid).</span><br><span class="line"></span><br><span class="line">       group       GROUP     see egroup.  (<span class="built_in">alias</span> egroup).</span><br><span class="line"></span><br><span class="line">       ignored     IGNORED   mask of the ignored signals, see signal(7).  According to the width of the field, a 32 or 64 bits mask <span class="keyword">in</span></span><br><span class="line">                             hexadecimal format is displayed.  (<span class="built_in">alias</span> sig_ignore, sigignore).</span><br><span class="line"></span><br><span class="line">       ipcns       IPCNS     Unique inode number describing the namespace the process belongs to. See namespaces(7).</span><br><span class="line"></span><br><span class="line">       label       LABEL     security label, most commonly used <span class="keyword">for</span> SELinux context data.  This is <span class="keyword">for</span> the Mandatory Access Control</span><br><span class="line">                             (<span class="string">&quot;MAC&quot;</span>) found on high-security systems.</span><br><span class="line"></span><br><span class="line">       lstart      STARTED   <span class="keyword">time</span> the <span class="built_in">command</span> started.  See also bsdstart, start, start_time, and stime.</span><br><span class="line"></span><br><span class="line">       lsession    SESSION   displays the login session identifier of a process, <span class="keyword">if</span> systemd support has been included.</span><br><span class="line"></span><br><span class="line">       luid        LUID      displays Login ID associated with a process.</span><br><span class="line"></span><br><span class="line">       lwp         LWP       light weight process (thread) ID of the dispatchable entity (<span class="built_in">alias</span> spid, tid).  See tid <span class="keyword">for</span> additional</span><br><span class="line">                             information.</span><br><span class="line"></span><br><span class="line">       lxc         LXC       The name of the lxc container within <span class="built_in">which</span> a task is running.  If a process is not running inside a</span><br><span class="line">                             container, a dash (<span class="string">&#x27;-&#x27;</span>) will be shown.</span><br><span class="line"></span><br><span class="line">       machine     MACHINE   displays the machine name <span class="keyword">for</span> processes assigned to VM or container, <span class="keyword">if</span> systemd support has been</span><br><span class="line">                             included.</span><br><span class="line"></span><br><span class="line">       maj_flt     MAJFLT    The number of major page faults that have occurred with this process.</span><br><span class="line"></span><br><span class="line">       min_flt     MINFLT    The number of minor page faults that have occurred with this process.</span><br><span class="line"></span><br><span class="line">       mntns       MNTNS     Unique inode number describing the namespace the process belongs to. See namespaces(7).</span><br><span class="line"></span><br><span class="line">       netns       NETNS     Unique inode number describing the namespace the process belongs to. See namespaces(7).</span><br><span class="line"></span><br><span class="line">       ni          NI        <span class="built_in">nice</span> value. This ranges from 19 (nicest) to <span class="attr">-20</span> (not <span class="built_in">nice</span> to others), see <span class="built_in">nice</span>(1).  (<span class="built_in">alias</span> <span class="built_in">nice</span>).</span><br><span class="line"></span><br><span class="line">       <span class="built_in">nice</span>        NI        see ni.(<span class="built_in">alias</span> ni).</span><br><span class="line"></span><br><span class="line">       nlwp        NLWP      number of lwps (threads) <span class="keyword">in</span> the process.  (<span class="built_in">alias</span> thcount).</span><br><span class="line"></span><br><span class="line">       numa        NUMA      The node assocated with the most recently used processor.  A <span class="attr">-1</span> means that NUMA information is</span><br><span class="line">                             unavailable.</span><br><span class="line"></span><br><span class="line">       nwchan      WCHAN     address of the kernel <span class="keyword">function</span> <span class="built_in">where</span> the process is sleeping (use wchan <span class="keyword">if</span> you want the kernel <span class="keyword">function</span></span><br><span class="line">                             name).  Running tasks will display a dash (<span class="string">&#x27;-&#x27;</span>) <span class="keyword">in</span> this column.</span><br><span class="line"></span><br><span class="line">       ouid        OWNER     displays the Unix user identifier of the owner of the session of a process, <span class="keyword">if</span> systemd support has been</span><br><span class="line">                             included.</span><br><span class="line"></span><br><span class="line">       pcpu        %CPU      see %cpu.  (<span class="built_in">alias</span> %cpu).</span><br><span class="line"></span><br><span class="line">       pending     PENDING   mask of the pending signals. See signal(7).  Signals pending on the process are distinct from signals</span><br><span class="line">                             pending on individual threads.  Use the m option or the <span class="attr">-m</span> option to see both.  According to the width of</span><br><span class="line">                             the field, a 32 or 64 bits mask <span class="keyword">in</span> hexadecimal format is displayed.  (<span class="built_in">alias</span> sig).</span><br><span class="line"></span><br><span class="line">       pgid        PGID      process group ID or, equivalently, the process ID of the process group leader.  (<span class="built_in">alias</span> pgrp).</span><br><span class="line"></span><br><span class="line">       pgrp        PGRP      see pgid.  (<span class="built_in">alias</span> pgid).</span><br><span class="line"></span><br><span class="line">       pid         PID       a number representing the process ID (<span class="built_in">alias</span> tgid).</span><br><span class="line"></span><br><span class="line">       pidns       PIDNS     Unique inode number describing the namespace the process belongs to. See namespaces(7).</span><br><span class="line"></span><br><span class="line">       pmem        %MEM      see %mem.  (<span class="built_in">alias</span> %mem).</span><br><span class="line"></span><br><span class="line">       policy      POL       scheduling class of the process.  (<span class="built_in">alias</span> class, cls).  Possible values are:</span><br><span class="line"></span><br><span class="line">                                      -   not reported</span><br><span class="line">                                      TS  SCHED_OTHER</span><br><span class="line">                                      FF  SCHED_FIFO</span><br><span class="line">                                      RR  SCHED_RR</span><br><span class="line">                                      B   SCHED_BATCH</span><br><span class="line">                                      ISO SCHED_ISO</span><br><span class="line">                                      IDL SCHED_IDLE</span><br><span class="line">                                      DLN SCHED_DEADLINE</span><br><span class="line">                                      ?   unknown value</span><br><span class="line"></span><br><span class="line">       ppid        PPID      parent process ID.</span><br><span class="line"></span><br><span class="line">       pri         PRI       priority of the process.  Higher number means lower priority.</span><br><span class="line"></span><br><span class="line">       psr         PSR       processor that process is currently assigned to.</span><br><span class="line"></span><br><span class="line">       rgid        RGID      real group ID.</span><br><span class="line"></span><br><span class="line">       rgroup      RGROUP    real group name.  This will be the textual group ID, <span class="keyword">if</span> it can be obtained and the field width permits,</span><br><span class="line">                             or a decimal representation otherwise.</span><br><span class="line"></span><br><span class="line">       rss         RSS       resident <span class="built_in">set</span> size, the non-swapped physical memory that a task has used (<span class="keyword">in</span> kiloBytes).  (<span class="built_in">alias</span></span><br><span class="line">                             rssize, rsz).</span><br><span class="line"></span><br><span class="line">       rssize      RSS       see rss.  (<span class="built_in">alias</span> rss, rsz).</span><br><span class="line"></span><br><span class="line">       rsz         RSZ       see rss.  (<span class="built_in">alias</span> rss, rssize).</span><br><span class="line"></span><br><span class="line">       rtprio      RTPRIO    realtime priority.</span><br><span class="line"></span><br><span class="line">       ruid        RUID      real user ID.</span><br><span class="line"></span><br><span class="line">       ruser       RUSER     real user ID.  This will be the textual user ID, <span class="keyword">if</span> it can be obtained and the field width permits, or a</span><br><span class="line">                             decimal representation otherwise.</span><br><span class="line"></span><br><span class="line">       s           S         minimal state display (one character).  See section PROCESS STATE CODES <span class="keyword">for</span> the different values.  See</span><br><span class="line">                             also <span class="built_in">stat</span> <span class="keyword">if</span> you want additional information displayed.  (<span class="built_in">alias</span> state).</span><br><span class="line"></span><br><span class="line">       <span class="built_in">sched</span>       SCH       scheduling policy of the process.  The policies SCHED_OTHER (SCHED_NORMAL), SCHED_FIFO, SCHED_RR,</span><br><span class="line">                             SCHED_BATCH, SCHED_ISO, SCHED_IDLE and SCHED_DEADLINE are respectively displayed as 0, 1, 2, 3, 4, 5 and</span><br><span class="line">                             6.</span><br><span class="line"></span><br><span class="line">       seat        SEAT      displays the identifier associated with all hardware devices assigned to a specific workplace, <span class="keyword">if</span> systemd</span><br><span class="line">                             support has been included.</span><br><span class="line"></span><br><span class="line">       sess        SESS      session ID or, equivalently, the process ID of the session leader.  (<span class="built_in">alias</span> session, sid).</span><br><span class="line"></span><br><span class="line">       sgi_p       P         processor that the process is currently executing on.  Displays <span class="string">&quot;*&quot;</span> <span class="keyword">if</span> the process is not currently</span><br><span class="line">                             running or runnable.</span><br><span class="line"></span><br><span class="line">       sgid        SGID      saved group ID.  (<span class="built_in">alias</span> svgid).</span><br><span class="line"></span><br><span class="line">       sgroup      SGROUP    saved group name.  This will be the textual group ID, <span class="keyword">if</span> it can be obtained and the field width permits,</span><br><span class="line">                             or a decimal representation otherwise.</span><br><span class="line"></span><br><span class="line">       sid         SID       see sess.  (<span class="built_in">alias</span> sess, session).</span><br><span class="line"></span><br><span class="line">       sig         PENDING   see pending.  (<span class="built_in">alias</span> pending, sig_pend).</span><br><span class="line"></span><br><span class="line">       sigcatch    CAUGHT    see caught.  (<span class="built_in">alias</span> caught, sig_catch).</span><br><span class="line"></span><br><span class="line">       sigignore   IGNORED   see ignored.  (<span class="built_in">alias</span> ignored, sig_ignore).</span><br><span class="line"></span><br><span class="line">       sigmask     BLOCKED   see blocked.  (<span class="built_in">alias</span> blocked, sig_block).</span><br><span class="line"></span><br><span class="line">       size        SIZE      approximate amount of swap space that would be required <span class="keyword">if</span> the process were to dirty all writable pages</span><br><span class="line">                             and <span class="keyword">then</span> be swapped out.  This number is very rough!</span><br><span class="line"></span><br><span class="line">       slice       SLICE     displays the slice unit <span class="built_in">which</span> a process belongs to, <span class="keyword">if</span> systemd support has been included.</span><br><span class="line"></span><br><span class="line">       spid        SPID      see lwp.  (<span class="built_in">alias</span> lwp, tid).</span><br><span class="line"></span><br><span class="line">       stackp      STACKP    address of the bottom (start) of stack <span class="keyword">for</span> the process.</span><br><span class="line"></span><br><span class="line">       start       STARTED   <span class="keyword">time</span> the <span class="built_in">command</span> started.  If the process was started less than 24 hours ago, the output format is</span><br><span class="line">                             <span class="string">&quot;HH:MM:SS&quot;</span>, <span class="keyword">else</span> it is <span class="string">&quot;  Mmm dd&quot;</span> (<span class="built_in">where</span> Mmm is a three-letter month name).  See also</span><br><span class="line">                             lstart, bsdstart, start_time, and stime.</span><br><span class="line"></span><br><span class="line">       start_time  START     starting <span class="keyword">time</span> or <span class="built_in">date</span> of the process.  Only the year will be displayed <span class="keyword">if</span> the process was not started the</span><br><span class="line">                             same year ps was invoked, or <span class="string">&quot;MmmDD&quot;</span> <span class="keyword">if</span> it was not started the same day, or <span class="string">&quot;HH:MM&quot;</span> otherwise.  See also</span><br><span class="line">                             bsdstart, start, lstart, and stime.</span><br><span class="line"></span><br><span class="line">       <span class="built_in">stat</span>        STAT      multi-character process state.  See section PROCESS STATE CODES <span class="keyword">for</span> the different values meaning.  See</span><br><span class="line">                             also s and state <span class="keyword">if</span> you just want the first character displayed.</span><br><span class="line"></span><br><span class="line">       state       S         see s. (<span class="built_in">alias</span> s).</span><br><span class="line"></span><br><span class="line">       suid        SUID      saved user ID.  (<span class="built_in">alias</span> svuid).</span><br><span class="line"></span><br><span class="line">       supgid      SUPGID    group ids of supplementary <span class="built_in">groups</span>, <span class="keyword">if</span> any.  See getgroups(2).</span><br><span class="line"></span><br><span class="line">       supgrp      SUPGRP    group names of supplementary <span class="built_in">groups</span>, <span class="keyword">if</span> any.  See getgroups(2).</span><br><span class="line"></span><br><span class="line">       suser       SUSER     saved user name.  This will be the textual user ID, <span class="keyword">if</span> it can be obtained and the field width permits, or</span><br><span class="line">                             a decimal representation otherwise.  (<span class="built_in">alias</span> svuser).</span><br><span class="line"></span><br><span class="line">       svgid       SVGID     see sgid.  (<span class="built_in">alias</span> sgid).</span><br><span class="line"></span><br><span class="line">       svuid       SVUID     see suid.  (<span class="built_in">alias</span> suid).</span><br><span class="line"></span><br><span class="line">       sz          SZ        size <span class="keyword">in</span> physical pages of the core image of the process.  This includes text, data, and stack space.</span><br><span class="line">                             Device mappings are currently excluded; this is subject to change.  See vsz and rss.</span><br><span class="line"></span><br><span class="line">       tgid        TGID      a number representing the thread group to <span class="built_in">which</span> a task belongs (<span class="built_in">alias</span> pid).  It is the process ID of the</span><br><span class="line">                             thread group leader.</span><br><span class="line"></span><br><span class="line">       thcount     THCNT     see nlwp.  (<span class="built_in">alias</span> nlwp).  number of kernel threads owned by the process.</span><br><span class="line"></span><br><span class="line">       tid         TID       the unique number representing a dispatchable entity (<span class="built_in">alias</span> lwp, spid).  This value may also appear as: a</span><br><span class="line">                             process ID (pid); a process group ID (pgrp); a session ID <span class="keyword">for</span> the session leader (sid); a thread group ID</span><br><span class="line">                             <span class="keyword">for</span> the thread group leader (tgid); and a <span class="built_in">tty</span> process group ID <span class="keyword">for</span> the process group leader (tpgid).</span><br><span class="line"></span><br><span class="line">       <span class="keyword">time</span>        TIME      cumulative CPU <span class="keyword">time</span>, <span class="string">&quot;[DD-]HH:MM:SS&quot;</span> format.  (<span class="built_in">alias</span> cputime).</span><br><span class="line"></span><br><span class="line">       <span class="built_in">times</span>       TIME      cumulative CPU <span class="keyword">time</span> <span class="keyword">in</span> seconds (<span class="built_in">alias</span> cputimes).</span><br><span class="line"></span><br><span class="line">       tname       TTY       controlling <span class="built_in">tty</span> (terminal).  (<span class="built_in">alias</span> tt, <span class="built_in">tty</span>).</span><br><span class="line"></span><br><span class="line">       tpgid       TPGID     ID of the foreground process group on the <span class="built_in">tty</span> (terminal) that the process is connected to, or <span class="attr">-1</span> <span class="keyword">if</span> the</span><br><span class="line">                             process is not connected to a <span class="built_in">tty</span>.</span><br><span class="line"></span><br><span class="line">       trs         TRS       text resident <span class="built_in">set</span> size, the amount of physical memory devoted to executable code.</span><br><span class="line"></span><br><span class="line">       tt          TT        controlling <span class="built_in">tty</span> (terminal).  (<span class="built_in">alias</span> tname, <span class="built_in">tty</span>).</span><br><span class="line"></span><br><span class="line">       <span class="built_in">tty</span>         TT        controlling <span class="built_in">tty</span> (terminal).  (<span class="built_in">alias</span> tname, tt).</span><br><span class="line"></span><br><span class="line">       ucmd        CMD       see <span class="built_in">comm</span>.  (<span class="built_in">alias</span> <span class="built_in">comm</span>, ucomm).</span><br><span class="line"></span><br><span class="line">       ucomm       COMMAND   see <span class="built_in">comm</span>.  (<span class="built_in">alias</span> <span class="built_in">comm</span>, ucmd).</span><br><span class="line"></span><br><span class="line">       uid         UID       see euid.  (<span class="built_in">alias</span> euid).</span><br><span class="line"></span><br><span class="line">       <span class="built_in">uname</span>       USER      see euser.  (<span class="built_in">alias</span> euser, user).</span><br><span class="line"></span><br><span class="line">       unit        UNIT      displays unit <span class="built_in">which</span> a process belongs to, <span class="keyword">if</span> systemd support has been included.</span><br><span class="line"></span><br><span class="line">       user        USER      see euser.  (<span class="built_in">alias</span> euser, <span class="built_in">uname</span>).</span><br><span class="line"></span><br><span class="line">       userns      USERNS    Unique inode number describing the namespace the process belongs to. See namespaces(7).</span><br><span class="line"></span><br><span class="line">       utsns       UTSNS     Unique inode number describing the namespace the process belongs to. See namespaces(7).</span><br><span class="line"></span><br><span class="line">       uunit       UUNIT     displays user unit <span class="built_in">which</span> a process belongs to, <span class="keyword">if</span> systemd support has been included.</span><br><span class="line"></span><br><span class="line">       vsize       VSZ       see vsz.  (<span class="built_in">alias</span> vsz).</span><br><span class="line"></span><br><span class="line">       vsz         VSZ       virtual memory size of the process <span class="keyword">in</span> KiB (1024-byte units).  Device mappings are currently excluded;</span><br><span class="line">                             this is subject to change.  (<span class="built_in">alias</span> vsize).</span><br><span class="line"></span><br><span class="line">       wchan       WCHAN     name of the kernel <span class="keyword">function</span> <span class="keyword">in</span> <span class="built_in">which</span> the process is sleeping, a <span class="string">&quot;-&quot;</span> <span class="keyword">if</span> the process is running, or a <span class="string">&quot;*&quot;</span></span><br><span class="line">                             <span class="keyword">if</span> the process is multi-threaded and ps is not displaying threads.</span><br></pre></td></tr></table></figure>
+
+
+
+<p>其中，<code>lstart</code> 表示进程的启动时间。</p>
+<p><img loading="lazy" decoding="async" src="/2023/038289/2.png"></p>
+<p>通过使用 <code>ps</code> 命令的自定义输出格式，我们可以查看进程的启动时间和运行时长等详细信息。例如，使用命令 <code>ps -eo pid,cmd,lstart,etime</code> 可以查看进程的 PID、命令名称、启动时间和运行时长等信息。从输出结果可以看到 <code>/usr/bin/dde-dock</code> 进程的启动时间是 24 日 09:14:48，程序已经运行了 6 小时 25 分 29 秒。</p>
+<p>由于 <code>ps</code> 命令的自定义输出格式比较复杂，刚开始可能需要多次使用才能熟练掌握。因此，建议多使用几遍，加深对命令的理解和记忆。</p>
+<h1 id="查看cmdline创建时间"><a href="#查看cmdline创建时间" class="headerlink" title="查看cmdline创建时间"></a>查看cmdline创建时间</h1><p>我们可以通过查看 <code>/proc</code> 目录下进程文件的创建时间来获取精确到秒的进程启动时间，因此，即使 <code>ps</code> 命令输出的时间只能精确到分钟，我们依然可以通过这种方式来获取更加精确的时间信息。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">stat</span> /proc/`pidof dde-dock`/cmdline</span><br></pre></td></tr></table></figure>
+
+<p><img loading="lazy" decoding="async" src="/2023/038289/3.png"></p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/ps/">#ps</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2023/0351539.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">软件设计模式</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2023/0250816.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">StatusNotifierItem(状态通知标准)</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2023/038289.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%80%9A%E8%BF%87ps%E6%9F%A5%E7%9C%8B%E7%B2%BE%E7%A1%AE%E6%97%B6%E9%97%B4"><span class="toc-text">通过ps查看精确时间</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8Bcmdline%E5%88%9B%E5%BB%BA%E6%97%B6%E9%97%B4"><span class="toc-text">查看cmdline创建时间</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

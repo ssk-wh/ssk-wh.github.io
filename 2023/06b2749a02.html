@@ -1,0 +1,828 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>C++编程规范-101条规则准则与最佳实践 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="C++编程规范-101条规则准则与最佳实践 章 节 组织和策略问题 0.不要拘泥于小节 1.在高警告级别干净利落地进行编译 2.使用自动构建系统 3. 使用版本控制系统 4. 在代码审查上投入 设计风格 5. 一个实体应该只有一个紧凑的职责 6. 正确、简单和清晰第一 7. 编程…">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2023/06b2749a02.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="C++编程规范-101条规则准则与最佳实践 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="C++编程规范-101条规则准则与最佳实践 章 节 组织和策略问题 0.不要拘泥于小节 1.在高警告级别干净利落地进行编译 2.使用自动构建系统 3. 使用版本控制系统 4. 在代码审查上投入 设计风格 5. 一个实体应该只有一个紧凑的职责 6. 正确、简单和清晰第一 7. 编程…">
+  <meta property="og:url" content="https://ssk-wh.github.io/2023/06b2749a02.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:206">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/C/">C++</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">C++编程规范-101条规则准则与最佳实践</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2023-06-27T14:16:38.000Z">2023-06-27</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>1503 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>5 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2023-07-27</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/%E7%BC%96%E7%A8%8B/">#编程</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#C-%E7%BC%96%E7%A8%8B%E8%A7%84%E8%8C%83-101%E6%9D%A1%E8%A7%84%E5%88%99%E5%87%86%E5%88%99%E4%B8%8E%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">C++编程规范-101条规则准则与最佳实践</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><h1 id="C-编程规范-101条规则准则与最佳实践"><a href="#C-编程规范-101条规则准则与最佳实践" class="headerlink" title="C++编程规范-101条规则准则与最佳实践"></a>C++编程规范-101条规则准则与最佳实践</h1><table>
+<thead>
+<tr>
+<th>章</th>
+<th>节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>组织和策略问题</strong></td>
+<td>0.不要拘泥于小节</td>
+</tr>
+<tr>
+<td></td>
+<td>1.在高警告级别干净利落地进行编译</td>
+</tr>
+<tr>
+<td></td>
+<td>2.使用自动构建系统</td>
+</tr>
+<tr>
+<td></td>
+<td>3. 使用版本控制系统</td>
+</tr>
+<tr>
+<td></td>
+<td>4. 在代码审查上投入</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>设计风格</strong></td>
+<td>5. 一个实体应该只有一个紧凑的职责</td>
+</tr>
+<tr>
+<td></td>
+<td>6. 正确、简单和清晰第一</td>
+</tr>
+<tr>
+<td></td>
+<td>7. 编程中应知道何时和如何考虑可伸缩性</td>
+</tr>
+<tr>
+<td></td>
+<td>8. 不要进行不成熟的优化</td>
+</tr>
+<tr>
+<td></td>
+<td>9. 不要进行不成熟的劣化</td>
+</tr>
+<tr>
+<td></td>
+<td>10. 尽量减少全局和共享数据</td>
+</tr>
+<tr>
+<td></td>
+<td>11. 隐藏信息</td>
+</tr>
+<tr>
+<td></td>
+<td>12. 懂得何时和如何进行并发性编程</td>
+</tr>
+<tr>
+<td></td>
+<td>13. 确保资源为对象所拥有。使用显式的RAII和智能指针</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>编程风格</strong></td>
+<td>14. 宁要编译时和连接时错误，也不要运行时错误</td>
+</tr>
+<tr>
+<td></td>
+<td>15. 积极使用const</td>
+</tr>
+<tr>
+<td></td>
+<td>16. 避免使用宏</td>
+</tr>
+<tr>
+<td></td>
+<td>17. 避免使用”魔数”</td>
+</tr>
+<tr>
+<td></td>
+<td>18. 尽可能局部地声明变量</td>
+</tr>
+<tr>
+<td></td>
+<td>19. 总是初始化变量</td>
+</tr>
+<tr>
+<td></td>
+<td>20. 避免函数过长，避免嵌套过深</td>
+</tr>
+<tr>
+<td></td>
+<td>21. 避免跨编译单元的初始化依赖</td>
+</tr>
+<tr>
+<td></td>
+<td>22. 尽量减少定义性依赖。避免循环依赖</td>
+</tr>
+<tr>
+<td></td>
+<td>23. 头文件应该自给自足</td>
+</tr>
+<tr>
+<td></td>
+<td>24. 总是编写内部#include保护符，绝不要编写外部#include保护符</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>函数与操作符</strong></td>
+<td>25. 正确地选择通过值，(只能)指针或者引用传递参数</td>
+</tr>
+<tr>
+<td></td>
+<td>26. 保护重载操作符的自然语义</td>
+</tr>
+<tr>
+<td></td>
+<td>27. 优先使用算术操作符和赋值操作符的标准形式</td>
+</tr>
+<tr>
+<td></td>
+<td>28. 优先使用++和–的标准形式。优先调用前缀形式</td>
+</tr>
+<tr>
+<td></td>
+<td>29. 考虑重载以避免隐含类型转换</td>
+</tr>
+<tr>
+<td></td>
+<td>30. 避免重载&amp;&amp;，||或，(逗号)</td>
+</tr>
+<tr>
+<td></td>
+<td>31. 不要编写依赖于函数参数求值顺序的代码</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>类的设计和继承</strong></td>
+<td>32. 弄清所要编写的是哪种类</td>
+</tr>
+<tr>
+<td></td>
+<td>33. 用小类代替巨类</td>
+</tr>
+<tr>
+<td></td>
+<td>34. 用组合代替继承</td>
+</tr>
+<tr>
+<td></td>
+<td>35. 避免从并非必要设计成基类的类中继承</td>
+</tr>
+<tr>
+<td></td>
+<td>36. 优先提供抽象接口</td>
+</tr>
+<tr>
+<td></td>
+<td>37. 公用继承即可替换性。继承，不是为了重用，而是为了被重用</td>
+</tr>
+<tr>
+<td></td>
+<td>38. 实施安全的改写</td>
+</tr>
+<tr>
+<td></td>
+<td>39. 考虑将虚拟函数声明成非公用的，将公用函数声明为非虚拟的</td>
+</tr>
+<tr>
+<td></td>
+<td>40. 要避免提供隐式转换</td>
+</tr>
+<tr>
+<td></td>
+<td>41. 将数据成员设为私有的，无行为的聚集(C语言形式的struct)除外</td>
+</tr>
+<tr>
+<td></td>
+<td>42. 不要公开内部数据</td>
+</tr>
+<tr>
+<td></td>
+<td>43. 明智地使用Pimpl</td>
+</tr>
+<tr>
+<td></td>
+<td>44. 优先编写非成员非友元函数</td>
+</tr>
+<tr>
+<td></td>
+<td>45. 总是一起提供new和delete</td>
+</tr>
+<tr>
+<td></td>
+<td>46. 如果提供类专门的new，应该提供所有的标准形式(普通，就地和不抛出)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>构造、析构和复制</strong></td>
+<td>47. 以同样的顺序定义和初始化成员变量</td>
+</tr>
+<tr>
+<td></td>
+<td>48. 在构造函数中使用初始化代替赋值</td>
+</tr>
+<tr>
+<td></td>
+<td>49. 避免在构造函数和析构函数中调用虚拟函数</td>
+</tr>
+<tr>
+<td></td>
+<td>50. 将基类析构函数设为公共且虚拟的，或者保护且非虚拟的</td>
+</tr>
+<tr>
+<td></td>
+<td>51. 析构函数、释放和交换绝对不能失败</td>
+</tr>
+<tr>
+<td></td>
+<td>52. 一致地进行赋值和销毁</td>
+</tr>
+<tr>
+<td></td>
+<td>53. 显式地弃用或者禁止复制</td>
+</tr>
+<tr>
+<td></td>
+<td>54. 避免切片。在基类中考虑用克隆代替复制</td>
+</tr>
+<tr>
+<td></td>
+<td>55. 使用赋值的标准形式</td>
+</tr>
+<tr>
+<td></td>
+<td>56. 只要可行，就提供不会失败的swap(而且要正确地提供)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>命名空间与模块</strong></td>
+<td>57. 将类型及其非成员函数接口置于同一名字空间中</td>
+</tr>
+<tr>
+<td></td>
+<td>58. 应该将类型和函数分别置于不同的名字空间中，除非有意想让它们一起工作</td>
+</tr>
+<tr>
+<td></td>
+<td>59. 不要在头文件中或者#include之前编写名字空间using</td>
+</tr>
+<tr>
+<td></td>
+<td>60. 要避免在不同的模块中分配和释放内存</td>
+</tr>
+<tr>
+<td></td>
+<td>61. 不要在头文件定义具有链接的实体</td>
+</tr>
+<tr>
+<td></td>
+<td>62. 不要允许异常跨越边界传播</td>
+</tr>
+<tr>
+<td></td>
+<td>63. 在模块的接口中使用具有良好可移植性的类型</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>模板和泛型</strong></td>
+<td>64. 理智地结合静态多态性和动态多态性</td>
+</tr>
+<tr>
+<td></td>
+<td>65. 有意地进行显式自定义</td>
+</tr>
+<tr>
+<td></td>
+<td>66. 不要特化函数模板</td>
+</tr>
+<tr>
+<td></td>
+<td>67. 不要无意地编写不通用的代码</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>错误处理与异常</strong></td>
+<td>68. 广泛地使用断言记录内部假设和不变式</td>
+</tr>
+<tr>
+<td></td>
+<td>69. 建立合理的错误处理策略，并严格遵守</td>
+</tr>
+<tr>
+<td></td>
+<td>70. 区别错误和非错误</td>
+</tr>
+<tr>
+<td></td>
+<td>71. 设计和编写错误安全代码</td>
+</tr>
+<tr>
+<td></td>
+<td>72. 优先使用异常报告错误</td>
+</tr>
+<tr>
+<td></td>
+<td>73. 通过值抛出，通过引用捕获</td>
+</tr>
+<tr>
+<td></td>
+<td>74. 正确地报告、处理和转换错误</td>
+</tr>
+<tr>
+<td></td>
+<td>75. 避免使用异常规范</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>容器</strong></td>
+<td>76. 默认时使用vector。否则，选择其他合适的容器</td>
+</tr>
+<tr>
+<td></td>
+<td>77. 同vector和string代替数组</td>
+</tr>
+<tr>
+<td></td>
+<td>78. 使用vector(和string::c_str())与非C++ API交换数据</td>
+</tr>
+<tr>
+<td></td>
+<td>79. 在容器中只存储值和智能指针</td>
+</tr>
+<tr>
+<td></td>
+<td>80. 用push_back代替其他扩展序列的方式</td>
+</tr>
+<tr>
+<td></td>
+<td>81. 多用范围操作，少用单元素操作</td>
+</tr>
+<tr>
+<td></td>
+<td>82. 使用公认的惯用法真正地压缩容量，真正地删除元素</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>算法</strong></td>
+<td>83. 使用带检查的STL实现</td>
+</tr>
+<tr>
+<td></td>
+<td>84. 用算法调用代替手工编写的循环</td>
+</tr>
+<tr>
+<td></td>
+<td>85. 使用正确的STL查找算法</td>
+</tr>
+<tr>
+<td></td>
+<td>86. 使用正确的STL排序算法</td>
+</tr>
+<tr>
+<td></td>
+<td>87. 使谓词称为纯函数</td>
+</tr>
+<tr>
+<td></td>
+<td>88. 算法和比较器的参数应多用函数对象少用函数</td>
+</tr>
+<tr>
+<td></td>
+<td>89. 正确编写函数对象</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>类型安全</strong></td>
+<td>90. 避免使用类型分支，多使用多态</td>
+</tr>
+<tr>
+<td></td>
+<td>91. 依赖类型，而非其表示方式</td>
+</tr>
+<tr>
+<td></td>
+<td>92. 避免使用reinterpret_cast</td>
+</tr>
+<tr>
+<td></td>
+<td>93. 避免对指针使用static_cast</td>
+</tr>
+<tr>
+<td></td>
+<td>94. 避免强制转换const</td>
+</tr>
+<tr>
+<td></td>
+<td>95. 不要使用C风格的强制转换</td>
+</tr>
+<tr>
+<td></td>
+<td>96. 不要对非POD进行memcpy操作和memcmp操作</td>
+</tr>
+<tr>
+<td></td>
+<td>97. 不要使用联合重新解释表示方式</td>
+</tr>
+<tr>
+<td></td>
+<td>98. 不要使用可变长参数(…)</td>
+</tr>
+<tr>
+<td></td>
+<td>99. 不要使用失效对象。不要使用不安全函数</td>
+</tr>
+<tr>
+<td></td>
+<td>100. 不要多态地处理数组</td>
+</tr>
+</tbody></table>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/%E7%BC%96%E7%A8%8B/">#编程</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2023/0682a7d966.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">union的使用</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2023/06c308e936.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">调试Qt源码</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2023/06b2749a02.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#C-%E7%BC%96%E7%A8%8B%E8%A7%84%E8%8C%83-101%E6%9D%A1%E8%A7%84%E5%88%99%E5%87%86%E5%88%99%E4%B8%8E%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">C++编程规范-101条规则准则与最佳实践</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

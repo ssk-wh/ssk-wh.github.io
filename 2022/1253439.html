@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>系统鉴权-polkit · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="如果您只是想了解如何让自己的应用的某些接口被调用时，需要用户验证身份后才能进行，请移步《应用如何发起鉴权》。 如果您想了解操作系统中的身份验证弹窗程序是如何工作的，请移步《鉴权验证程序》。">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/2022/1253439.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="系统鉴权-polkit · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="如果您只是想了解如何让自己的应用的某些接口被调用时，需要用户验证身份后才能进行，请移步《应用如何发起鉴权》。 如果您想了解操作系统中的身份验证弹窗程序是如何工作的，请移步《鉴权验证程序》。">
+  <meta property="og:url" content="https://ssk-wh.github.io/2022/1253439.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-post" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<article class="post" style="--hue:258">
+  <header class="post-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="container post-hero-inner">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span class="crumb-sep">/</span>
+        
+          <a href="/categories/Linux/">Linux</a>
+          <span class="crumb-sep">/</span>
+        
+        <span class="crumb-current">正文</span>
+      </nav>
+      <h1 class="post-title">系统鉴权-polkit</h1>
+      <div class="post-meta">
+        
+          
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-calendar"/></svg><time datetime="2022-12-07T00:00:00.000Z">2022-12-07</time></span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-book"/></svg>3505 字</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item"><svg width="15" height="15" aria-hidden="true"><use href="#i-clock"/></svg>11 分钟阅读</span>
+        
+          <span class="meta-dot"></span>
+          <span class="meta-item">更新于 2024-05-23</span>
+        
+      </div>
+      
+      <div class="post-tags">
+        
+          <a class="tag" href="/tags/polkit/">#polkit</a>
+        
+          <a class="tag" href="/tags/%E9%89%B4%E6%9D%83/">#鉴权</a>
+        
+          <a class="tag" href="/tags/%E8%AE%A4%E8%AF%81/">#认证</a>
+        
+          <a class="tag" href="/tags/%E6%8E%88%E6%9D%83/">#授权</a>
+        
+      </div>
+      
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="post-layout has-toc">
+      <div class="post-main">
+        
+        <details class="toc-mobile">
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg> 本文目录</summary>
+          <nav class="toc-wrap"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%8D%E8%AF%8D%E4%BB%8B%E7%BB%8D"><span class="toc-text">名词介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%89%B4%E6%9D%83%E6%97%B6%E5%BA%8F%E5%9B%BE"><span class="toc-text">鉴权时序图</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%A6%82%E4%BD%95%E5%8F%91%E8%B5%B7%E9%89%B4%E6%9D%83"><span class="toc-text">应用如何发起鉴权</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF"><span class="toc-text">场景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E7%9A%84"><span class="toc-text">目的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%96%E7%95%A5%E6%96%87%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">策略文件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E5%AD%97%E6%AE%B5"><span class="toc-text">配置字段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E9%89%B4%E6%9D%83"><span class="toc-text">应用鉴权</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q-A"><span class="toc-text">Q&amp;A</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%89%B4%E6%9D%83%E9%AA%8C%E8%AF%81%E7%A8%8B%E5%BA%8F"><span class="toc-text">鉴权验证程序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%BF%B0"><span class="toc-text">概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84"><span class="toc-text">系统架构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A4%E8%AF%81%E4%BB%A3%E7%90%86"><span class="toc-text">认证代理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A3%B0%E6%98%8E%E6%93%8D%E4%BD%9C"><span class="toc-text">声明操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A4%E8%AF%81%E8%A7%84%E5%88%99%E6%96%87%E4%BB%B6"><span class="toc-text">认证规则文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#pkla"><span class="toc-text">pkla</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#rules"><span class="toc-text">rules</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></nav>
+        </details>
+        
+
+        <div class="post-panel">
+          <div class="post-body" id="post-content"><p>如果您只是想了解如何让自己的应用的某些接口被调用时，需要用户验证身份后才能进行，请移步《应用如何发起鉴权》。<br>如果您想了解操作系统中的身份验证弹窗程序是如何工作的，请移步《鉴权验证程序》。</p>
+<span id="more"></span>
+
+<h1 id="名词介绍"><a href="#名词介绍" class="headerlink" title="名词介绍"></a>名词介绍</h1><p><code>action</code>:动作，本文中主要指应用在<code>policy</code>指定的某一操作。</p>
+<h1 id="鉴权时序图"><a href="#鉴权时序图" class="headerlink" title="鉴权时序图"></a>鉴权时序图</h1><p><img loading="lazy" decoding="async" src="/2022/1253439/sxt.png"></p>
+<p>在实际使用中，我们一般会设计两个进程，分别是普通的客户端进程Client和具有root权限的服务端进程Server。</p>
+<p>1、当Client需要执行某些操作时，可以调用Server进程的接口实现，从而完成普通进程实现root权限才有的操作。</p>
+<p>2、Server进程在设计接口时，为了安全考虑，首先会向polkitd进程查询此当前操作action(action在Server程序安装时被提供给polkitd)是否允许，并根据结果来决定调用者是否能完成此项操作</p>
+<p>3、polkit再从policy文件根据action id找到其授权策略，如果存在rules&#x2F;pkla规则文件，将以规则文件中的授权策略为准，如果需要验证用户身份，agent进程此时会收到通知</p>
+<p>4、agent进程在收到通知后，一般以弹窗的时候形式和用户产生交互，用户需要向agent证明自己的身份(polkit会通过PAM机制鉴别用户身份)</p>
+<p>5、agent将验证用户身份的结果返回给polkitd，polkitd再返回给Server进程</p>
+<p>6、Server根据结果决定此接口是否继续执行，从而完成一次完整的鉴权交互请求。</p>
+<h1 id="应用如何发起鉴权"><a href="#应用如何发起鉴权" class="headerlink" title="应用如何发起鉴权"></a>应用如何发起鉴权</h1><h2 id="场景"><a href="#场景" class="headerlink" title="场景"></a>场景</h2><p>在uos操作系统中，用户打开gparted程序，打算对磁盘的分区情况进行修改，但先出现的是如下界面，只有在输出密码正确的情况下，才允许用户使用gparted进行操作。</p>
+<p><img loading="lazy" decoding="async" src="/2022/1253439/uos.png"></p>
+<p>图1 UOS的鉴权管理验证程序</p>
+<h2 id="目的"><a href="#目的" class="headerlink" title="目的"></a>目的</h2><p>如果我们在设计gparted的时候，并不要求用户输入密码，打开就能使用，极有可能导致我们的电脑被别人借用时，误删了磁盘分区，导致系统无法启动。</p>
+<p>鉴权机制就可以很好的避免的这一点，在运行前，gparted软件会通过polkit机制验证使用者的身份，确保使用者身份是”可信”的，才会对本次动作放行。</p>
+<h2 id="策略文件安装"><a href="#策略文件安装" class="headerlink" title="策略文件安装"></a>策略文件安装</h2><p><code>polkit</code>是一个很简单的机制，但经过了很多年的发展，寥寥几句无法说得很清楚，这里只介绍如何利用这种机制，避免高权限操作被低权限进程随意调用导致的安全问题。</p>
+<p>在polkit中，每一个操作称为一个<code>action</code>，可以使用<code>pkaction</code>查看系统中已经安装的policy策略，action被定义在policy策略文件中。这是一个xml格式的文件，以<code>.policy</code>结尾。下面的策略文件，我们在策略文件中定义了两个操作，分别是<code>com.deepin.polkit.demo.fun1</code>和<code>com.deepin.polkit.demo.fun2</code>，其中<code>com.deepin.polkit.demo.fun1</code>默认允许，<code>com.deepin.polkit.demo.fun2</code>需要进行管理员身份验证。(policy文件的字段描述见<a href="https://www.freedesktop.org/software/polkit/docs/latest/polkit.8.html" target="_blank" rel="noopener noreferrer">polkit</a>的<code>DECLARING ACTIONS</code>一章)</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?xml version=<span class="string">&quot;1.0&quot;</span> encoding=<span class="string">&quot;utf-8&quot;</span>?&gt;</span></span><br><span class="line"><span class="meta">&lt;!DOCTYPE <span class="keyword">policyconfig</span> <span class="keyword">PUBLIC</span></span></span><br><span class="line"><span class="meta"> <span class="string">&quot;-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN&quot;</span></span></span><br><span class="line"><span class="meta"> <span class="string">&quot;http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd&quot;</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">policyconfig</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">action</span> <span class="attr">id</span>=<span class="string">&quot;com.deepin.polkit.demo.fun1&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">description</span>&gt;</span>echo hello<span class="tag">&lt;/<span class="name">description</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">message</span>&gt;</span>Operation1<span class="tag">&lt;/<span class="name">message</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">message</span> <span class="attr">xml:lang</span>=<span class="string">&quot;zh_CN&quot;</span>&gt;</span>操作1<span class="tag">&lt;/<span class="name">message</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">defaults</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">allow_inactive</span>&gt;</span>no<span class="tag">&lt;/<span class="name">allow_inactive</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">allow_active</span>&gt;</span>yes<span class="tag">&lt;/<span class="name">allow_active</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">defaults</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">action</span>&gt;</span></span><br><span class="line">  </span><br><span class="line">  <span class="tag">&lt;<span class="name">action</span> <span class="attr">id</span>=<span class="string">&quot;com.deepin.polkit.demo.fun2&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">description</span>&gt;</span>write file to /etc<span class="tag">&lt;/<span class="name">description</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">message</span>&gt;</span>Operation2<span class="tag">&lt;/<span class="name">message</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">message</span> <span class="attr">xml:lang</span>=<span class="string">&quot;zh_CN&quot;</span>&gt;</span>操作2<span class="tag">&lt;/<span class="name">message</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">defaults</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">allow_inactive</span>&gt;</span>no<span class="tag">&lt;/<span class="name">allow_inactive</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">allow_active</span>&gt;</span>auth_admin<span class="tag">&lt;/<span class="name">allow_active</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">defaults</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">action</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">policyconfig</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>也可以将<code>allow_active</code>设置为<code>auth_self</code>，将只允许当前用户进行验证。<code>auth_admin</code>意味这电脑上所有的管理员账户都可以验证。如果设置为<code>yes</code>则表示此动作默认允许。</p>
+<p>定义好应用将来要提权的<code>action</code>后，需要将此<code>xml</code>文件放置到<code>/usr/share/polkit-1/actions</code>目录中，这也是polkit要求的固定路径。</p>
+<h2 id="配置字段"><a href="#配置字段" class="headerlink" title="配置字段"></a>配置字段</h2><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>allow_inactive</td>
+<td>表示在用户未登录的情况下，是否允许执行该操作。如果该字段被设置为true，则即使用户未登录，也允许执行该操作</td>
+</tr>
+<tr>
+<td>allow_active</td>
+<td>表示在活动会话中进行授权的操作</td>
+</tr>
+<tr>
+<td>allow_any</td>
+<td>表示在用户未经过身份验证的情况下，是否允许执行该操作。如果该字段被设置为true，则即使用户未经过身份验证，也允许执行该操作</td>
+</tr>
+</tbody></table>
+<p>区别在于，allow_inactive只涉及用户是否登录，而allow_any涉及用户是否经过身份验证。如果allow_inactive为true，但allow_any为false，则可以在用户未经过身份验证的情况下执行该操作，但是必须是已经登录的用户。如果allow_any为true，但allow_inactive为false，则可以在未登录的情况下执行该操作，但必须是经过身份验证的用户。</p>
+<p>如果 allow_active 被设置为 false，则不管 allow_any 和 allow_inactive 设置为什么值，PolicyKit 都会禁止在活动会话中进行授权的操作。因此，allow_active 的优先级高于其他选项</p>
+<h2 id="应用鉴权"><a href="#应用鉴权" class="headerlink" title="应用鉴权"></a>应用鉴权</h2><p>(以C++举例)</p>
+<p>应用运行后，当执行到某个动作时，打算验证使用者的身份再继续，否则可能因身份问题拒绝此动作，我们的代码可以这样实现：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;QDebug&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;polkit-qt5-1/PolkitQt1/Authority&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> PolkitQt1;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">(<span class="type">int</span> argc, <span class="type">char</span> **argv)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    (<span class="type">void</span>)(argc);</span><br><span class="line">    (<span class="type">void</span>)(argv);</span><br><span class="line">    </span><br><span class="line">    Authority::Result result;</span><br><span class="line">    result = Authority::<span class="built_in">instance</span>()-&gt;<span class="built_in">checkAuthorizationSync</span>(<span class="string">&quot;com.deepin.polkit.demo.fun1&quot;</span></span><br><span class="line">                                                           , <span class="built_in">UnixProcessSubject</span>(<span class="built_in">getpid</span>())</span><br><span class="line">                                                           , Authority::AllowUserInteraction);</span><br><span class="line">    <span class="keyword">if</span> (result == Authority::Yes) &#123;</span><br><span class="line">        <span class="built_in">qDebug</span>() &lt;&lt; <span class="string">&quot;We are free, continue&quot;</span>;</span><br><span class="line">        <span class="comment">// do something</span></span><br><span class="line">        <span class="built_in">qDebug</span>() &lt;&lt; <span class="string">&quot;Done, good job!&quot;</span>;</span><br><span class="line">        <span class="built_in">exit</span>(<span class="number">0</span>);</span><br><span class="line">    &#125;<span class="keyword">else</span>&#123;</span><br><span class="line">        <span class="built_in">qWarning</span>() &lt;&lt; <span class="string">&quot;So sad, permission denied!&quot;</span>;</span><br><span class="line">        <span class="built_in">exit</span>(<span class="number">-1</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p><code>checkAuthorizationSync</code>方法有三个参数：</p>
+<p>第一个参数声明要鉴权的动作id，它在<code>policy</code>策略中被定义，是<code>action</code>的身份识别码</p>
+<p>第二个参数一般传递需要授鉴权进程的id，用于<code>polkit</code>识别待鉴权进程</p>
+<p>第三个参数默认指定<code>Authority::AllowUserInteraction</code>即可(或者为<code>None</code>，此时直接检查此动作是否被允许，如果<code>policy</code>或者<code>rules</code>文件中未表明此动作为允许，则直接返回失败，不再弹出鉴权管理的弹窗)。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment">* Synchronous version of the checkAuthorization method.</span></span><br><span class="line"><span class="comment">*</span></span><br><span class="line"><span class="comment">* \param actionId the Id of the action in question</span></span><br><span class="line"><span class="comment">* \param subject subject that the action is authorized for (e.g. unix process)</span></span><br><span class="line"><span class="comment">* \param flags flags that influences the authorization checking</span></span><br><span class="line"><span class="comment">*</span></span><br><span class="line"><span class="comment">* \see checkAuthorization Asynchronous version of this method.</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="function">Result <span class="title">checkAuthorizationSync</span><span class="params">(<span class="type">const</span> QString &amp;actionId, <span class="type">const</span> Subject &amp;subject,</span></span></span><br><span class="line"><span class="params"><span class="function">                                  AuthorizationFlags flags)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<p>您也可以参照示例上的用法，在UOS操作系统中，大多数鉴权都是采用完整示例的demo2的方式，我们建议您也采用此种方案。</p>
+<p><strong>示例程序</strong></p>
+<p><a href="https://github.com/ssk-wh/ssk-wh.github.io/raw/master/files/polkit-demo-master-1.1.zip" target="_blank" rel="noopener noreferrer">示例demo</a></p>
+<h2 id="Q-A"><a href="#Q-A" class="headerlink" title="Q&amp;A"></a>Q&amp;A</h2><p>1、如何通过polkit提权，让普通的用户进程执行一些root权限才能做的事情。</p>
+<p>A: 设计两个进程，分别为A、B，其中A为root进程，B为普通进程。A通过进程间通信的方式(例如DBus)提供接口Method1供进程B调用。</p>
+<p>2、设计的root进程提供了接口，但应用调用后所有的鉴权都是通过，拦截不住。</p>
+<p>A：检查checkAuthorizationSync方法的第二个参数，传递的pid是否是需要鉴权的进程，而不是提供接口的进程。如果pid对应的进程本身是root权限，polkit会直接允许。</p>
+<h1 id="鉴权验证程序"><a href="#鉴权验证程序" class="headerlink" title="鉴权验证程序"></a>鉴权验证程序</h1><p>在不同的发行版上，鉴权管理的验证程序并不总是一样，polkit 允许不同的发行版开发符合其视觉特色的界面程序。在某些没有界面的Linux发行版上，polkit 提供了<a href="https://www.freedesktop.org/software/polkit/docs/latest/PolkitAgentTextListener.html#PolkitAgentTextListener-struct" target="_blank" rel="noopener noreferrer">PolkitAgentTextListener</a>类型，用于开发基于文本交互的鉴权管理验证程序。</p>
+<p>当普通进程通过 polkit 机制进行某些操作时，验证程序总是能够’拦截’,并根据策略文件选择是否和使用者交互的方式(例如弹窗)要求使用者鉴权。</p>
+<h2 id="概述"><a href="#概述" class="headerlink" title="概述"></a>概述</h2><p>polkit  提供了一个鉴权 API，供特权程序（“ MECHANISMS ” ）使用，通常通过某种形式的进程间通信机制为非特权程序（ “ SUBJECTS ”）提供服务。在这种情况下，该机制通常将主体视为不受信任。对于来自主体的每个请求，该机制需要确定该请求是否被鉴权，或者它是否应该拒绝为主体提供服务。使用  polkit  API，可以将此决定转交给受信任的一方： polkit 认证。</p>
+<p>polkit 认证被作为系统守护进程来实现，这就是<a href="https://www.freedesktop.org/software/polkit/docs/latest/polkitd.8.html" target="_blank" rel="noopener noreferrer">polkitd</a>，它本身没有什么特权，因为它以  polkitd 系统用户身份运行。特权进程、待鉴权进程和认证验证程序使用系统消息总线与认证机制进行通信。</p>
+<p>除了作为鉴权之外，polkit  还允许用户通过验证管理用户或客户端所属会话的所有者来获得临时鉴权。这对于需要验证当前系统的操作员是用户还是管理员用户的场景很有用。</p>
+<h2 id="系统架构"><a href="#系统架构" class="headerlink" title="系统架构"></a>系统架构</h2><p><code>polkit</code> 的系统架构由 <code>polkitd</code>（作为系统消息总线上的服务实现）和每个用户会话的身份验证代理（由用户的图形环境提供和启动）组成。动作由应用程序定义(以<code>policy</code>策略文件的形式)。供应商、站点和系统管理员可以通过鉴权规则(见附录)控制鉴权策略。</p>
+<p><img loading="lazy" decoding="async" src="/2022/1253439/structure.png"></p>
+<p>为方便起见，该<code>libpolkit-gobject-1 </code>库封装了 <code>polkit</code> D-Bus API，可用于任何 C&#x2F;C++ 程序以及支持<code>[GObjectIntrospection](https://live.gnome.org/GObjectIntrospection)</code>的高级语言 ，例如 <code>Javascript</code> 和 <code>Python</code>。也可以使用 D-Bus API 或<code>[pkcheck](https://www.freedesktop.org/software/polkit/docs/latest/pkcheck.1.html)</code> 命令来检查鉴权。该 <code>libpolkit-agent-1</code>库提供了本地身份验证系统的抽象，例如 <code>pam</code> ，还提供了与 <code>polkit</code> D-Bus 服务的注册和通信。<br>有关编写 <code>polkit</code> 身份验证代理程序的更多信息，请参阅<a href="http://www.freedesktop.org/software/polkit/docs/latest/" target="_blank" rel="noopener noreferrer">开发人员文档</a>。</p>
+<h2 id="认证代理"><a href="#认证代理" class="headerlink" title="认证代理"></a>认证代理</h2><p>身份验证代理用于使会话的使用者证明确实自己是当前用户（对使用者进行身份验证）或管理员用户（通过以管理员身份进行身份验证）。为了能更好和系统的其他组件一起集成发布（例如界面设计和体验与系统其他部分保持统一），身份验证代理一般由系统的发行商提供。例如，身份验证代理程序可能如下图所示：</p>
+<p><img loading="lazy" decoding="async" src="/2022/1253439/other.png"></p>
+<p>不在桌面环境下运行的应用程序（例如，如果从 <code>ssh</code> 登录启动)可能没有与之关联的身份验证代理。此类应用程序可以使用<a href="https://www.freedesktop.org/software/polkit/docs/latest/PolkitAgentTextListener.html#Polkit" target="_blank" rel="noopener noreferrer">PolkitAgentTextListener</a>或<a href="https://www.freedesktop.org/software/polkit/docs/latest/pkttyagent.1.html" target="_blank" rel="noopener noreferrer">AgentTextListener-struct</a>类型或 <code>[pkttyagent]</code>帮助程序，以便用户可以使用文本界面进行身份验证。</p>
+<h2 id="声明操作"><a href="#声明操作" class="headerlink" title="声明操作"></a>声明操作</h2><p>为了使用<code>polkit</code>，您需要声明一系列<code>action</code>。这些<code>action</code>对应不同的操作，客户端可以通过<code>polkit</code>机制去请求执行对应<code>action</code>的操作，这些<code>action</code>以<code>XML</code>文件的方式被安装到<code>/usr/share/polkit-1/actions</code>目录中。<br>关乎这些XML文件的书写规范详见附录</p>
+<h2 id="认证规则文件"><a href="#认证规则文件" class="headerlink" title="认证规则文件"></a>认证规则文件</h2><p>在policy文件中，我们可以设置<code>allow_active</code>的值为<code>yes</code>或<code>no</code>来控制结果，但我们并不建议您这样做，而应该通过认证规则文件，规则文件可以在不修改策略文件的情况更改鉴权的默认行为。</p>
+<p>(例如在policy文件中定义了某个action的allow_active为no，鉴权时将默认不通过，此时可以通过增加rules文件，修改此action的默认鉴权结果)</p>
+<p><code>polkit</code>有版本之分,可以使用<code>pkexec --version</code>查询</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">[uos@uos-PC 13:41:53 ~]<span class="variable">$pkexec</span> <span class="attr">--version</span></span><br><span class="line">pkexec version 0.105</span><br></pre></td></tr></table></figure>
+<p>106之前版本的规则文件是<code>pkla</code>格式，之后的版本是<code>rules</code>.</p>
+<h3 id="pkla"><a href="#pkla" class="headerlink" title="pkla"></a>pkla</h3><p>105版本的规则文件以pkla结尾，polkitd 以字典顺序读取 &#x2F;etc&#x2F;polkit-1&#x2F;rules.d 和 &#x2F;usr&#x2F;share&#x2F;polkit-1&#x2F;rules.d 目录中的 .rules 文件。如果两个文件采用同样的名称，&#x2F;etc 中的文件在 &#x2F;usr 中的文件前面。处理旧的 .pkla 文件时，最先采用的是最后的规则。使用新的 .rules 文件时，首先采用的是第一个匹配的规则。</p>
+<p>在pkla规则文件中，我们只需要在Action字段中指明规则对应的action id,所有的配置均以Key&#x3D;value的形式，其中Key为固定字段，value视情况而定，附上一个示例的pkla规则文件，表示action id &#x3D; org.kubuntu.qaptworker3.commitchanges的操作默认允许，[]内您可以自定义内容用于提示此规则文件的作用。</p>
+<p>您可以按照这种格式修改成自己想要的规则文件，并重命名后放于对应的目录中，从而让其生效。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">[commitchanges without auth]</span><br><span class="line">Identity=unix-group:<span class="built_in">sudo</span></span><br><span class="line">Action=org.kubuntu.qaptworker3.commitchanges</span><br><span class="line">ResultAny=no</span><br><span class="line">ResultInactive=no</span><br><span class="line">ResultActive=<span class="built_in">yes</span></span><br></pre></td></tr></table></figure>
+<p>在polkit.pkla文件中，如果存在多个规则匹配到同一个操作，那么规则的优先级是按照其在文件中出现的顺序来确定的。较早出现的规则将具有更高的优先级，而后面出现的规则将具有较低的优先级。这意味着，如果多个规则都匹配到了同一个操作，那么较早出现的规则将起作用，而较晚出现的规则将被忽略。</p>
+<p>所以，如果你在.polkit.pkla文件中定义了多个规则，并且这些规则可能会匹配到相同的操作，确保将最特殊的规则（具体的操作或用户）放在文件的前面，以确保它们的优先级更高。通常，通用规则应该放在后面，以便捕获不匹配更特定规则的操作或用户。</p>
+<p>例如规则文件如果配置如下， 将允许所有以org.freedesktop.NetworkManager开头的action，其他action在匹配不到的情况，统一拒绝。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">[Allow NetworkManager Actions]</span><br><span class="line">Identity=unix-user:*</span><br><span class="line">Action=org.freedesktop.NetworkManager.*</span><br><span class="line">ResultAny=<span class="built_in">yes</span></span><br><span class="line">ResultInactive=<span class="built_in">yes</span></span><br><span class="line">ResultActive=<span class="built_in">yes</span></span><br><span class="line"></span><br><span class="line">[Deny Other Actions]</span><br><span class="line">Identity=unix-user:*</span><br><span class="line">Action=*</span><br><span class="line">ResultAny=no</span><br><span class="line">ResultInactive=no</span><br><span class="line">ResultActive=no</span><br></pre></td></tr></table></figure>
+
+<p>另外要注意的一点是，pkla的规则要放置的路径为&#x2F;etc&#x2F;polkit-1&#x2F;localauthority&#x2F;10-vendor.d&#x2F;或同级别其他目录下，这里和rules文件是不一样的。</p>
+<h3 id="rules"><a href="#rules" class="headerlink" title="rules"></a>rules</h3><p><code>rules</code>规则文件是用 <code>JavaScript</code>编程语言编写的，并通过全局对象（类型为<code>Polkit</code>）与<code>polkitd</code> 交互。需要放置到系统的<code>/etc/polkit-1/rules.d </code>和 <code>/usr/share/polkit-1/rules.d</code>目录中才会生效。</p>
+<p>列举一些常用的规则文件：</p>
+<p>允许admin组中的所有用户在不更改其他用户策略的情况下执行用户管理</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">polkit.addRule(<span class="keyword">function</span>(action, subject) &#123; </span><br><span class="line">    <span class="keyword">if</span> (action.id == <span class="string">&quot;org.freedesktop.accounts.user-administration&quot;</span> &amp;&amp; </span><br><span class="line">        subject.isInGroup(<span class="string">&quot;admin&quot;</span>)) &#123; </span><br><span class="line">        <span class="built_in">return</span> polkit.Result.YES; </span><br><span class="line">    &#125; </span><br><span class="line">&#125;) ;</span><br></pre></td></tr></table></figure>
+
+<p>将管理用户定义为wheel组中的用户</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">polkit.addAdminRule(<span class="keyword">function</span>(action, subject) &#123; </span><br><span class="line">    <span class="built_in">return</span> [<span class="string">&quot;unix-group:wheel&quot;</span>]; </span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>禁止组<code>children</code>中的用户更改主机名配置（即，任何以<code>org.freedesktop.hostname1.</code>标识符开头的操作）并允许其他任何人在验证身份后执行此操作：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">polkit.addRule(<span class="keyword">function</span>(action, subject) &#123; </span><br><span class="line">    <span class="keyword">if</span> (action.id.indexOf(<span class="string">&quot;org.freedesktop.hostname1.&quot;</span>) == 0) &#123; </span><br><span class="line">        <span class="keyword">if</span> (subject.isInGroup(<span class="string">&quot;children&quot;</span>)) &#123; </span><br><span class="line">            <span class="built_in">return</span> polkit.Result. NO; </span><br><span class="line">        &#125; <span class="keyword">else</span> &#123; </span><br><span class="line">            <span class="built_in">return</span> polkit.Result.AUTH_SELF_KEEP; </span><br><span class="line">        &#125; </span><br><span class="line">    &#125; </span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+<h1 id="附录"><a href="#附录" class="headerlink" title="附录"></a>附录</h1><p><a href="https://www.freedesktop.org/software/polkit/docs/latest/polkit.8.html" target="_blank" rel="noopener noreferrer">polkit介绍</a></p>
+<p><a href="https://www.freedesktop.org/software/polkit/docs/latest/" target="_blank" rel="noopener noreferrer">polkit身份验证代理程序开发</a></p>
+<p><a href="https://wiki.archlinux.org/title/Polkit_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)" target="_blank" rel="noopener noreferrer">Polkit_(简体中文)</a></p>
+<p><a href="https://www.freedesktop.org/software/polkit/docs/latest/polkit.8.html" target="_blank" rel="noopener noreferrer">freedesktop-polkit</a></p>
+</div>
+        </div>
+
+        <footer class="post-footer">
+          
+          <div class="post-end-tags">
+            <span class="post-end-label"><svg width="15" height="15" aria-hidden="true"><use href="#i-tag"/></svg>标签</span>
+            
+              <a class="tag" href="/tags/polkit/">#polkit</a>
+            
+              <a class="tag" href="/tags/%E9%89%B4%E6%9D%83/">#鉴权</a>
+            
+              <a class="tag" href="/tags/%E8%AE%A4%E8%AF%81/">#认证</a>
+            
+              <a class="tag" href="/tags/%E6%8E%88%E6%9D%83/">#授权</a>
+            
+          </div>
+          
+          <div class="post-nav">
+            
+            <a class="post-nav-item" href="/2022/1261176.html">
+              <span class="dir"><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一篇</span>
+              <span class="t">Accessbility可访问性指导文档</span>
+            </a>
+            
+            
+            <a class="post-nav-item next" href="/2022/1131372.html">
+              <span class="dir">下一篇<svg width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+              <span class="t">环境变量</span>
+            </a>
+            
+          </div>
+        </footer>
+
+        
+        <section class="comments" id="comments" aria-label="讨论">
+          <div class="comments-head">
+            <h3>讨论</h3>
+            <span>欢迎留言交流</span>
+          </div>
+          <div class="comments-mount" id="waline"
+               data-server="https://waline-comment-bbfehgah2-ssk-wh.vercel.app/"
+               data-path="2022/1253439.html"
+               data-reaction="true"
+               data-version="3">
+            <button class="comments-load" id="comments-load" type="button">加载评论区</button>
+          </div>
+        </section>
+        
+      </div>
+
+      
+      <aside class="post-aside">
+        <div class="toc-card">
+          <div class="toc-title"><svg width="15" height="15" aria-hidden="true"><use href="#i-list"/></svg>目录</div>
+          <nav class="toc-wrap" aria-label="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%8D%E8%AF%8D%E4%BB%8B%E7%BB%8D"><span class="toc-text">名词介绍</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%89%B4%E6%9D%83%E6%97%B6%E5%BA%8F%E5%9B%BE"><span class="toc-text">鉴权时序图</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%A6%82%E4%BD%95%E5%8F%91%E8%B5%B7%E9%89%B4%E6%9D%83"><span class="toc-text">应用如何发起鉴权</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF"><span class="toc-text">场景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E7%9A%84"><span class="toc-text">目的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%96%E7%95%A5%E6%96%87%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">策略文件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E5%AD%97%E6%AE%B5"><span class="toc-text">配置字段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E9%89%B4%E6%9D%83"><span class="toc-text">应用鉴权</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q-A"><span class="toc-text">Q&amp;A</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%89%B4%E6%9D%83%E9%AA%8C%E8%AF%81%E7%A8%8B%E5%BA%8F"><span class="toc-text">鉴权验证程序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%BF%B0"><span class="toc-text">概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84"><span class="toc-text">系统架构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A4%E8%AF%81%E4%BB%A3%E7%90%86"><span class="toc-text">认证代理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A3%B0%E6%98%8E%E6%93%8D%E4%BD%9C"><span class="toc-text">声明操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A4%E8%AF%81%E8%A7%84%E5%88%99%E6%96%87%E4%BB%B6"><span class="toc-text">认证规则文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#pkla"><span class="toc-text">pkla</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#rules"><span class="toc-text">rules</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%99%84%E5%BD%95"><span class="toc-text">附录</span></a></li></ol></nav>
+        </div>
+      </aside>
+      
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,964 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080d">
+  <title>归档 · Ssk-wh&#39;s Blog</title>
+  <meta name="description" content="Keep writing and Keep loving. · Ssk-wh&#39;s Blog">
+  <meta name="author" content="ssk-wh">
+  <meta name="keywords" content="Linux, C++">
+  <link rel="canonical" href="https://ssk-wh.github.io/archives/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="归档 · Ssk-wh&#39;s Blog">
+  <meta property="og:description" content="Keep writing and Keep loving. · Ssk-wh&#39;s Blog">
+  <meta property="og:url" content="https://ssk-wh.github.io/archives/index.html">
+  <meta property="og:site_name" content="Ssk-wh&#39;s Blog">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/images/logo.svg">
+  <link rel="preload" as="style" href="/css/style.css?v=1.3.0">
+  <link rel="stylesheet" href="/css/style.css?v=1.3.0">
+  
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+      if (q === 'light' || q === 'dark') {
+        d.setAttribute('data-theme', q);
+        try { localStorage.setItem('apho-theme', q); } catch (e) {}
+      } else {
+        try {
+          var t = localStorage.getItem('apho-theme');
+          d.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'dark');
+        } catch (e) { d.setAttribute('data-theme', 'dark'); }
+      }
+    })();
+  </script>
+  <style>html{background:#07080d}html[data-theme="light"]{background:#f5f6fb}</style>
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Ssk-wh's Blog" type="application/atom+xml">
+</head>
+
+<body class="is-page" data-code-tools="true">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+</svg>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Ssk-wh&#39;s Blog">
+      
+      <img class="brand-logo" src="/images/logo.svg" alt="">
+      
+      <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      
+        <a class="nav-link" href="/">首页</a>
+      
+        <a class="nav-link is-active" href="/archives/" aria-current="page">归档</a>
+      
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        <a class="nav-link" href="/links/">友链</a>
+      
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="header-actions">
+      
+      <button class="icon-btn search-btn" id="search-open" type="button" aria-label="搜索文章" title="搜索文章 (/)">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <kbd class="kbd-hint">/</kbd>
+      </button>
+      
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换明暗主题">
+        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <nav class="container mobile-nav-inner" aria-label="移动端导航">
+      
+        <a class="mobile-link" href="/">
+          <span>首页</span>
+          <small>Home</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link is-active" href="/archives/">
+          <span>归档</span>
+          <small>Archives</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/tags/">
+          <span>标签</span>
+          <small>Tags</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/categories/">
+          <span>分类</span>
+          <small>Categories</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/links/">
+          <span>友链</span>
+          <small>Links</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+        <a class="mobile-link" href="/about/">
+          <span>关于</span>
+          <small>About</small>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+      
+    </nav>
+  </div>
+</header>
+
+  <main id="main">
+    
+<header class="page-hero">
+  <div class="hero-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="grid-lines"></span>
+  </div>
+  <div class="container page-hero-inner">
+    <p class="eyebrow">ARCHIVE</p>
+    <h1 class="page-title">文章归档</h1>
+    <p class="page-desc">共 <strong>69</strong> 篇文章 · 按时间倒序排列</p>
+  </div>
+</header>
+
+<section class="section section-tight">
+  <div class="container narrow">
+    
+    
+    <div class="archive-group reveal">
+      <div class="archive-year">
+        <span class="year-num">2026</span>
+        <span class="year-count">2 篇</span>
+      </div>
+      <ul class="archive-list">
+        
+        <li class="archive-item">
+          <a href="/2026/126d1a4a53.html">
+            <time datetime="2026-12-30T16:45:00.000Z">12-30</time>
+            <span class="arch-title">gitc：终端里的 Git 工作台</span>
+            <span class="arch-cat" style="--hue:26">软件开发</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2026/11067bfe5e.html">
+            <time datetime="2026-11-03T00:00:00.000Z">11-03</time>
+            <span class="arch-title">一款轻量的面向 Markdown 的阅读器</span>
+            <span class="arch-cat" style="--hue:150">MarkDown</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="archive-group reveal">
+      <div class="archive-year">
+        <span class="year-num">2025</span>
+        <span class="year-count">5 篇</span>
+      </div>
+      <ul class="archive-list">
+        
+        <li class="archive-item">
+          <a href="/2025/08297bee2f.html">
+            <time datetime="2025-08-01T00:00:00.000Z">08-01</time>
+            <span class="arch-title">Conan 的配置与使用</span>
+            <span class="arch-cat" style="--hue:190">Conan</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2025/0772985.html">
+            <time datetime="2025-07-22T00:00:00.000Z">07-22</time>
+            <span class="arch-title">FFmpeg开发指南：从核心概念到实战录制</span>
+            <span class="arch-cat" style="--hue:328">FFmpeg</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2025/0361178.html">
+            <time datetime="2025-03-20T14:22:54.000Z">03-20</time>
+            <span class="arch-title">如何定位linux无法启动</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2025/0361177.html">
+            <time datetime="2025-03-19T15:43:48.000Z">03-19</time>
+            <span class="arch-title">Linux 无障碍支持与自动化测试实战：AT-SPI + D-Bus 的实践指南</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2025/0298d22fbe.html">
+            <time datetime="2025-02-18T20:42:12.000Z">02-18</time>
+            <span class="arch-title">记录一次系统启动失败的修复过程</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="archive-group reveal">
+      <div class="archive-year">
+        <span class="year-num">2024</span>
+        <span class="year-count">16 篇</span>
+      </div>
+      <ul class="archive-list">
+        
+        <li class="archive-item">
+          <a href="/2024/0754520fd3.html">
+            <time datetime="2024-07-11T00:00:00.000Z">07-11</time>
+            <span class="arch-title">ostree中GPG签名的使用方式</span>
+            <span class="arch-cat" style="--hue:292">ostree</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/07e7dec690.html">
+            <time datetime="2024-07-04T00:00:00.000Z">07-04</time>
+            <span class="arch-title">理解CPU的主频、倍频和外频</span>
+            <span class="arch-cat" style="--hue:240">计算机</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/0717fd6bfe.html">
+            <time datetime="2024-07-02T00:00:00.000Z">07-02</time>
+            <span class="arch-title">makeself 的使用</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/072650bdc9.html">
+            <time datetime="2024-07-02T00:00:00.000Z">07-02</time>
+            <span class="arch-title">宏内核与微内核：深入理解计算机操作系统的核心</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/07eadf9fd1.html">
+            <time datetime="2024-07-02T00:00:00.000Z">07-02</time>
+            <span class="arch-title">段页式内存管理</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/06697cec4e.html">
+            <time datetime="2024-06-18T20:19:08.000Z">06-18</time>
+            <span class="arch-title">Greenboot服务介绍</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/0650acf1b8.html">
+            <time datetime="2024-06-17T17:13:08.000Z">06-17</time>
+            <span class="arch-title">systemd 目录重定向</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/0699dea904.html">
+            <time datetime="2024-06-12T17:17:17.000Z">06-12</time>
+            <span class="arch-title">Fedora 中 ostree 更新 grub 引导的流程</span>
+            <span class="arch-cat" style="--hue:212">Fedora</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/0633106365.html">
+            <time datetime="2024-06-02T10:15:29.000Z">06-02</time>
+            <span class="arch-title">ostree命令的基础用法</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/0530982cbe.html">
+            <time datetime="2024-05-31T13:48:54.000Z">05-31</time>
+            <span class="arch-title">Linux的启动</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/05c2403edf.html">
+            <time datetime="2024-05-31T13:19:27.000Z">05-31</time>
+            <span class="arch-title">OverlayFS</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/05df3c7382.html">
+            <time datetime="2024-05-28T10:53:07.000Z">05-28</time>
+            <span class="arch-title">Wayland Coding 速记-Staging</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/05b59ef6f5.html">
+            <time datetime="2024-05-22T17:40:15.000Z">05-22</time>
+            <span class="arch-title">Hexo博客本地部署</span>
+            <span class="arch-cat" style="--hue:42">Writing</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/022a2a7853.html">
+            <time datetime="2024-02-22T22:30:31.000Z">02-22</time>
+            <span class="arch-title">僵尸进程</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/029209f875.html">
+            <time datetime="2024-02-19T22:13:46.000Z">02-19</time>
+            <span class="arch-title">性能分析-火焰图</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2024/01685f950a.html">
+            <time datetime="2024-01-31T00:00:00.000Z">01-31</time>
+            <span class="arch-title">软件包依赖关系分析工具</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="archive-group reveal">
+      <div class="archive-year">
+        <span class="year-num">2023</span>
+        <span class="year-count">35 篇</span>
+      </div>
+      <ul class="archive-list">
+        
+        <li class="archive-item">
+          <a href="/2023/104b4fafed.html">
+            <time datetime="2023-10-26T13:17:05.000Z">10-26</time>
+            <span class="arch-title">GammaRay代码导图</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0989f4c455.html">
+            <time datetime="2023-09-21T22:40:35.000Z">09-21</time>
+            <span class="arch-title">QT中一些常用的宏和函数</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0978b93c1c.html">
+            <time datetime="2023-09-04T21:01:09.000Z">09-04</time>
+            <span class="arch-title">任务管控终端的代码实现</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/086eb5fc91.html">
+            <time datetime="2023-08-30T00:00:00.000Z">08-30</time>
+            <span class="arch-title">QT实现生产者-消费者模型</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/07743c2152.html">
+            <time datetime="2023-07-19T16:30:39.000Z">07-19</time>
+            <span class="arch-title">转载 --- C++ Template 进阶指南</span>
+            <span class="arch-cat" style="--hue:226">软件</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/07c89d356.html">
+            <time datetime="2023-07-12T22:16:02.024Z">07-12</time>
+            <span class="arch-title">多进程插件框架</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0682a7d966.html">
+            <time datetime="2023-06-28T11:47:11.000Z">06-28</time>
+            <span class="arch-title">union的使用</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/06b2749a02.html">
+            <time datetime="2023-06-27T14:16:38.000Z">06-27</time>
+            <span class="arch-title">C++编程规范-101条规则准则与最佳实践</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/06c308e936.html">
+            <time datetime="2023-06-27T11:42:59.000Z">06-27</time>
+            <span class="arch-title">调试Qt源码</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/06e0886c2a.html">
+            <time datetime="2023-06-20T21:45:31.000Z">06-20</time>
+            <span class="arch-title">简易结构体的设计思路</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0647e0b1da.html">
+            <time datetime="2023-06-08T14:25:38.000Z">06-08</time>
+            <span class="arch-title">文件系统层次结构</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0555944369.html">
+            <time datetime="2023-05-18T10:16:43.000Z">05-18</time>
+            <span class="arch-title">Desktop Entry Specification(桌面入口规范)</span>
+            <span class="arch-cat" style="--hue:172">Freedesktop</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/058916a55.html">
+            <time datetime="2023-05-03T21:42:27.000Z">05-03</time>
+            <span class="arch-title">Icon Theme Specification(图标主题规范)</span>
+            <span class="arch-cat" style="--hue:172">Freedesktop</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/048c94961b.html">
+            <time datetime="2023-04-24T22:03:27.000Z">04-24</time>
+            <span class="arch-title">XDG Base Directory Specification(XDG 基本目录规范)</span>
+            <span class="arch-cat" style="--hue:172">Freedesktop</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0489b0afa0.html">
+            <time datetime="2023-04-24T21:56:15.000Z">04-24</time>
+            <span class="arch-title">Desktop Application Autostart Specification(桌面应用程序自动启动规范)</span>
+            <span class="arch-cat" style="--hue:172">Freedesktop</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/04c817baa.html">
+            <time datetime="2023-04-24T16:30:23.000Z">04-24</time>
+            <span class="arch-title">journalctl-查看日志</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/04a5477427.html">
+            <time datetime="2023-04-19T22:25:08.000Z">04-19</time>
+            <span class="arch-title">iptables命令详解</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/04f1bafce9.html">
+            <time datetime="2023-04-18T22:15:22.000Z">04-18</time>
+            <span class="arch-title">Qt Creator常用技巧</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0436ca148.html">
+            <time datetime="2023-04-12T23:26:38.000Z">04-12</time>
+            <span class="arch-title">100张Minecraft高清壁纸</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/049f87bd8f.html">
+            <time datetime="2023-04-11T08:54:29.000Z">04-11</time>
+            <span class="arch-title">文章模板</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/04c447ae7.html">
+            <time datetime="2023-04-10T16:09:19.000Z">04-10</time>
+            <span class="arch-title">基于lightdm开发轻量版greeter</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/04196.html">
+            <time datetime="2023-04-04T19:49:04.000Z">04-04</time>
+            <span class="arch-title">通过live系统重置密码</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/043638.html">
+            <time datetime="2023-04-04T14:53:56.000Z">04-04</time>
+            <span class="arch-title">远程挂载目录</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0448209.html">
+            <time datetime="2023-04-03T17:14:49.000Z">04-03</time>
+            <span class="arch-title">debian开源软件包打patch操作-小记</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0442695.html">
+            <time datetime="2023-04-03T17:01:09.000Z">04-03</time>
+            <span class="arch-title">tmux的使用</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/03657d957a.html">
+            <time datetime="2023-03-28T22:34:52.000Z">03-28</time>
+            <span class="arch-title">软件设计模式-行为型</span>
+            <span class="arch-cat" style="--hue:26">软件开发</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/03918.html">
+            <time datetime="2023-03-28T13:27:37.000Z">03-28</time>
+            <span class="arch-title">UOS桌面启动流程图</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/03d5946f52.html">
+            <time datetime="2023-03-27T23:42:39.000Z">03-27</time>
+            <span class="arch-title">软件设计模式-结构型</span>
+            <span class="arch-cat" style="--hue:26">软件开发</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/035c8e0065.html">
+            <time datetime="2023-03-27T22:12:38.000Z">03-27</time>
+            <span class="arch-title">软件设计模式-创建型</span>
+            <span class="arch-cat" style="--hue:26">软件开发</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0351539.html">
+            <time datetime="2023-03-27T21:10:51.000Z">03-27</time>
+            <span class="arch-title">软件设计模式</span>
+            <span class="arch-cat" style="--hue:26">软件开发</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/038289.html">
+            <time datetime="2023-03-24T10:19:40.000Z">03-24</time>
+            <span class="arch-title">精确定位进程启动时间</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0250816.html">
+            <time datetime="2023-02-28T00:00:00.000Z">02-28</time>
+            <span class="arch-title">StatusNotifierItem(状态通知标准)</span>
+            <span class="arch-cat" style="--hue:172">Freedesktop</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0247906.html">
+            <time datetime="2023-02-23T00:00:00.000Z">02-23</time>
+            <span class="arch-title">Qt-动画思维导图</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/0239366.html">
+            <time datetime="2023-02-07T23:10:20.000Z">02-07</time>
+            <span class="arch-title">系统抑制锁</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2023/024414.html">
+            <time datetime="2023-02-06T00:00:00.000Z">02-06</time>
+            <span class="arch-title">Linux常见命令的使用</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="archive-group reveal">
+      <div class="archive-year">
+        <span class="year-num">2022</span>
+        <span class="year-count">9 篇</span>
+      </div>
+      <ul class="archive-list">
+        
+        <li class="archive-item">
+          <a href="/2022/1261176.html">
+            <time datetime="2022-12-09T00:00:00.000Z">12-09</time>
+            <span class="arch-title">Accessbility可访问性指导文档</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/1253439.html">
+            <time datetime="2022-12-07T00:00:00.000Z">12-07</time>
+            <span class="arch-title">系统鉴权-polkit</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/1131372.html">
+            <time datetime="2022-11-25T00:00:00.000Z">11-25</time>
+            <span class="arch-title">环境变量</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/1056575.html">
+            <time datetime="2022-10-10T00:00:00.000Z">10-10</time>
+            <span class="arch-title">智能指针-QPointer</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/0926779.html">
+            <time datetime="2022-09-14T00:00:00.000Z">09-14</time>
+            <span class="arch-title">智能指针-QWeakPointer</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/098105.html">
+            <time datetime="2022-09-13T00:00:00.000Z">09-13</time>
+            <span class="arch-title">PAM模块-pam_script</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/0948202.html">
+            <time datetime="2022-09-13T00:00:00.000Z">09-13</time>
+            <span class="arch-title">窗口属性</span>
+            <span class="arch-cat" style="--hue:258">Linux</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/0743023.html">
+            <time datetime="2022-07-28T00:00:00.000Z">07-28</time>
+            <span class="arch-title">智能指针-QScopedPointer</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2022/0729301.html">
+            <time datetime="2022-07-27T00:00:00.000Z">07-27</time>
+            <span class="arch-title">智能指针简介</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="archive-group reveal">
+      <div class="archive-year">
+        <span class="year-num">2021</span>
+        <span class="year-count">2 篇</span>
+      </div>
+      <ul class="archive-list">
+        
+        <li class="archive-item">
+          <a href="/2021/1136969.html">
+            <time datetime="2021-11-08T00:00:00.000Z">11-08</time>
+            <span class="arch-title">Qt-DBus使用方式(非xml2cpp形式)</span>
+            <span class="arch-cat" style="--hue:206">C++</span>
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+        <li class="archive-item">
+          <a href="/2021/10735e5788.html">
+            <time datetime="2021-10-12T12:30:38.000Z">10-12</time>
+            <span class="arch-title">排序算法</span>
+            
+            <svg class="arch-arrow" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    
+
+  </div>
+</section>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        
+        <img class="brand-logo" src="/images/logo.svg" alt="">
+        
+        <span class="brand-text">ssk-wh<span class="brand-dot">.</span><span class="brand-suffix">blog</span></span>
+      </a>
+      <p class="footer-tagline">Keep writing and Keep loving.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="https://github.com/ssk-wh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="social-btn" href="mailto:juchengshi@gmail.com" aria-label="Email"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        <a class="social-btn" href="/atom.xml" aria-label="RSS"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>导航</h4>
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives/">归档</a>
+      
+        <a href="/tags/">标签</a>
+      
+        <a href="/categories/">分类</a>
+      
+        <a href="/links/">友链</a>
+      
+        <a href="/about/">关于</a>
+      
+    </div>
+
+    <div class="footer-col">
+      <h4>热门分类</h4>
+      
+        <a href="/categories/Linux/">Linux<span class="footer-count">25</span></a>
+      
+        <a href="/categories/C/">C++<span class="footer-count">13</span></a>
+      
+        <a href="/categories/Freedesktop/">Freedesktop<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91/">软件开发<span class="footer-count">5</span></a>
+      
+        <a href="/categories/%E8%BD%AF%E4%BB%B6/">软件<span class="footer-count">1</span></a>
+      
+        <a href="/categories/Conan/">Conan<span class="footer-count">1</span></a>
+      
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2020–2026 ssk-wh. All rights reserved.
+      
+    </span>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Theme <b>Apho</b></span>
+  </div>
+</footer>
+
+  
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true" data-search-path="/search.json">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签或内容…" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <button class="search-close" type="button" data-search-close aria-label="关闭搜索"><kbd>Esc</kbd></button>
+    </div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" aria-live="polite">
+      <div class="search-tip" id="search-tip">输入关键词开始搜索</div>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img src="" alt="">
+  </div>
+  <script>window.APHO_I18N = {"site.theme_to_light":"切换到浅色模式","site.theme_to_dark":"切换到深色模式","code.copy":"复制代码","code.copied":"已复制","code.copy_failed":"复制失败","post.comments_loading":"评论区加载中…","post.comments_failed":"评论加载失败，请稍后重试。","post.minute_read":"%s 分钟阅读","post.pinned":"置顶","search.empty":"没有找到相关文章","search.tip":"输入关键词开始搜索","pagination.aria":"分页","pagination.prev":"上一页","pagination.next":"下一页"};</script>
+  <script src="/js/main.js?v=1.3.0" defer></script>
+  
+</body>
+</html>
